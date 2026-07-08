@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Gestor Financeiro · v5.1</title>
+    <title>Gestor Financeiro · v5.2</title>
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <!-- Chart.js -->
@@ -164,57 +164,17 @@
         }
 
         @keyframes slideInRight {
-            from {
-                opacity: 0;
-                transform: translateX(60px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
+            from { opacity: 0; transform: translateX(60px); }
+            to { opacity: 1; transform: translateX(0); }
         }
 
         @keyframes slideOutRight {
-            from {
-                opacity: 1;
-                transform: translateX(0);
-            }
-            to {
-                opacity: 0;
-                transform: translateX(60px);
-            }
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(60px); }
         }
 
         .notification.removing {
             animation: slideOutRight 0.3s ease forwards;
-        }
-
-        /* ===== BADGE DE NOTIFICAÇÃO ===== */
-        .notification-badge {
-            position: relative;
-        }
-
-        .notification-badge .badge-count {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background: #c62828;
-            color: white;
-            border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            font-size: 0.65rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid var(--bg-card);
-            animation: pulseBadge 2s ease-in-out infinite;
-        }
-
-        @keyframes pulseBadge {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
         }
 
         /* ===== HEADER ===== */
@@ -453,6 +413,158 @@
         .chart-container {
             position: relative;
             height: 240px;
+        }
+
+        /* ===== CALENDÁRIO ===== */
+        .calendar-panel {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 28px;
+            transition: var(--transition);
+        }
+
+        .calendar-panel:hover { box-shadow: var(--shadow-hover); }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .calendar-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .calendar-header h2 i {
+            color: #1e3a5f;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .calendar-nav button {
+            background: var(--bg-hover);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-full);
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .calendar-nav button:hover {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: #1e3a5f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 58, 95, 0.2);
+        }
+
+        .calendar-nav .month-year {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            min-width: 140px;
+            text-align: center;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .calendar-grid .day-name {
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding: 8px 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .calendar-grid .day {
+            text-align: center;
+            padding: 10px 4px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            position: relative;
+            border: 1px solid transparent;
+        }
+
+        .calendar-grid .day:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-color);
+            transform: scale(1.05);
+        }
+
+        .calendar-grid .day.other-month {
+            color: var(--text-muted);
+            opacity: 0.4;
+        }
+
+        .calendar-grid .day.today {
+            background: var(--gradient-primary);
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(30, 58, 95, 0.3);
+        }
+
+        .calendar-grid .day.today:hover {
+            transform: scale(1.08);
+        }
+
+        .calendar-grid .day.has-event {
+            position: relative;
+        }
+
+        .calendar-grid .day.has-event::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #e67e22;
+        }
+
+        .calendar-grid .day.has-event.today::after {
+            background: white;
+        }
+
+        .calendar-grid .day.has-event.pago::after {
+            background: #0f7b4b;
+        }
+
+        .calendar-grid .day.selected {
+            background: var(--bg-hover);
+            border-color: #1e3a5f;
+            border-width: 2px;
         }
 
         /* ===== AGENDA ===== */
@@ -1006,6 +1118,89 @@
 
         .btn-cancel-edit:hover { background: var(--border-color); }
 
+        /* ===== RODAPÉ COM VERSÍCULO ===== */
+        .footer {
+            margin-top: 40px;
+            padding: 24px 20px;
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .footer:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .footer .verse {
+            font-size: 1.05rem;
+            color: var(--text-primary);
+            font-weight: 400;
+            line-height: 1.6;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .footer .verse .highlight {
+            color: #1e3a5f;
+            font-weight: 600;
+        }
+
+        [data-theme="dark"] .footer .verse .highlight {
+            color: #6a9bd5;
+        }
+
+        .footer .verse i {
+            color: #e67e22;
+            margin: 0 6px;
+            opacity: 0.7;
+        }
+
+        .footer .verse-reference {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .footer .footer-divider {
+            width: 60px;
+            height: 2px;
+            background: var(--gradient-primary);
+            margin: 12px auto;
+            border-radius: 2px;
+            opacity: 0.3;
+        }
+
+        .footer .footer-bottom {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .footer .footer-bottom .heart {
+            color: #c62828;
+            animation: pulseHeart 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseHeart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
         /* ===== RESPONSIVO ===== */
         @media (max-width: 1024px) {
             .agenda-form { grid-template-columns: 1fr 1fr 1fr; }
@@ -1016,6 +1211,7 @@
             .agenda-form { grid-template-columns: 1fr 1fr; }
             .dash-card .value { font-size: 1.5rem; }
             .notification-container { max-width: 100%; right: 10px; left: 10px; top: 10px; }
+            .calendar-grid .day { padding: 8px 2px; font-size: 0.85rem; }
         }
 
         @media (max-width: 700px) {
@@ -1040,6 +1236,10 @@
             .reset-btn span { display: none; }
             .chart-container { height: 200px; }
             .notification-container { max-width: 100%; right: 8px; left: 8px; top: 8px; }
+            .calendar-nav .month-year { font-size: 0.9rem; min-width: 100px; }
+            .calendar-grid .day { padding: 6px 2px; font-size: 0.8rem; }
+            .footer .verse { font-size: 0.9rem; }
+            .calendar-header h2 { font-size: 1.1rem; }
         }
 
         @media (max-width: 420px) {
@@ -1051,6 +1251,10 @@
             .agenda-item-info { gap: 8px; }
             .agenda-item-info .agenda-desc { font-size: 0.9rem; }
             .agenda-item-info .agenda-valor { font-size: 0.9rem; }
+            .calendar-grid .day { padding: 4px 2px; font-size: 0.75rem; }
+            .calendar-nav button { padding: 6px 12px; font-size: 0.75rem; }
+            .footer .verse { font-size: 0.8rem; }
+            .footer .footer-bottom { font-size: 0.7rem; gap: 12px; }
         }
     </style>
 </head>
@@ -1061,7 +1265,7 @@
     <header class="app-header">
         <div class="logo-area">
             <div class="logo-icon"><i class="fas fa-wallet"></i></div>
-            <h1>Gestor <span>v5.1</span></h1>
+            <h1>Gestor <span>v5.2</span></h1>
         </div>
         <div class="header-actions">
             <button class="theme-toggle" id="themeToggle" title="Alternar tema">
@@ -1116,8 +1320,22 @@
             </div>
         </div>
 
+        <!-- CALENDÁRIO -->
+        <div class="calendar-panel fade-up delay-2">
+            <div class="calendar-header">
+                <h2><i class="fas fa-calendar-day"></i> Calendário</h2>
+                <div class="calendar-nav">
+                    <button id="prevMonth"><i class="fas fa-chevron-left"></i></button>
+                    <span class="month-year" id="monthYear">Maio 2024</span>
+                    <button id="nextMonth"><i class="fas fa-chevron-right"></i></button>
+                    <button id="todayBtn"><i class="fas fa-calendar-check"></i> Hoje</button>
+                </div>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+
         <!-- AGENDA -->
-        <div class="agenda-panel fade-up delay-2">
+        <div class="agenda-panel fade-up delay-3">
             <div class="agenda-header">
                 <h2><i class="fas fa-calendar-alt"></i> Agenda Financeira</h2>
                 <div class="agenda-stats">
@@ -1166,7 +1384,7 @@
         </div>
 
         <!-- FORMULÁRIO TRANSAÇÃO -->
-        <div class="form-panel fade-up delay-3">
+        <div class="form-panel fade-up delay-4">
             <form id="transactionForm" class="form-row">
                 <div class="form-group">
                     <label for="tipoSelect"><i class="far fa-circle"></i> Tipo</label>
@@ -1239,6 +1457,24 @@
         </div>
     </div>
 
+    <!-- ===== RODAPÉ COM VERSÍCULO ===== -->
+    <footer class="footer fade-up delay-4">
+        <div class="verse">
+            <i class="fas fa-bible"></i>
+            <span class="highlight">"Disse-lhe Jesus:</span>
+            Eu sou o caminho, e a verdade e a vida;
+            <span class="highlight">ninguém vem ao Pai, senão por mim."</span>
+            <i class="fas fa-bible"></i>
+            <span class="verse-reference">(João 14:6)</span>
+        </div>
+        <div class="footer-divider"></div>
+        <div class="footer-bottom">
+            <span><i class="fas fa-code"></i> Desenvolvido com <span class="heart">❤</span></span>
+            <span><i class="fas fa-calendar-alt"></i> <span id="footerYear">2024</span></span>
+            <span><i class="fas fa-version"></i> v5.2</span>
+        </div>
+    </footer>
+
     <!-- MODAL -->
     <div class="modal-overlay" id="editModal">
         <div class="modal-box">
@@ -1279,17 +1515,18 @@
     <script>
         (function() {
             // ===== CONSTANTES =====
-            const STORAGE_KEY = 'gf51_data';
-            const AGENDA_KEY = 'gf51_agenda';
-            const THEME_KEY = 'gf51_theme';
-            const NOTIFICATIONS_KEY = 'gf51_notifications';
+            const STORAGE_KEY = 'gf52_data';
+            const AGENDA_KEY = 'gf52_agenda';
+            const THEME_KEY = 'gf52_theme';
+            const CALENDAR_KEY = 'gf52_calendar';
 
             let transactions = [];
             let agendaItems = [];
             let charts = { receitasDespesas: null, categorias: null };
             let currentFilter = 'todos';
             let currentTheme = 'light';
-            let notificationTimeout = null;
+            let currentDate = new Date();
+            let selectedDate = new Date();
 
             // ===== CATEGORIAS =====
             const categoryIcons = {
@@ -1344,10 +1581,8 @@
                     </button>
                 `;
 
-                // Adicionar ao container
                 container.appendChild(notification);
 
-                // Auto-remover após duração
                 const timeoutId = setTimeout(() => {
                     if (notification.parentNode) {
                         notification.classList.add('removing');
@@ -1357,10 +1592,8 @@
                     }
                 }, duration);
 
-                // Salvar timeout para limpeza
                 notification._timeoutId = timeoutId;
 
-                // Click para fechar
                 notification.addEventListener('click', function(e) {
                     if (!e.target.closest('.notification-close')) {
                         this.classList.add('removing');
@@ -1371,7 +1604,6 @@
                     }
                 });
 
-                // Notificação do navegador (se permitido)
                 if (Notification.permission === 'granted') {
                     new Notification(title, {
                         body: message,
@@ -1382,14 +1614,122 @@
                 return notification;
             }
 
-            // ===== SOLICITAR PERMISSÃO DE NOTIFICAÇÃO =====
             function requestNotificationPermission() {
                 if ('Notification' in window && Notification.permission === 'default') {
                     Notification.requestPermission();
                 }
             }
 
-            // ===== VERIFICAR CONTAS VENCENDO =====
+            // ===== CALENDÁRIO =====
+            function renderCalendar() {
+                const grid = document.getElementById('calendarGrid');
+                const monthYear = document.getElementById('monthYear');
+
+                const year = currentDate.getFullYear();
+                const month = currentDate.getMonth();
+
+                const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+                    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+                ];
+                monthYear.textContent = `${monthNames[month]} ${year}`;
+
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const today = new Date();
+                const todayStr = today.toISOString().split('T')[0];
+
+                // Dias do mês anterior para preencher
+                const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+                let html = '';
+                const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+                dayNames.forEach(name => {
+                    html += `<div class="day-name">${name}</div>`;
+                });
+
+                // Dias do mês anterior
+                for (let i = firstDay - 1; i >= 0; i--) {
+                    const day = daysInPrevMonth - i;
+                    const date = new Date(year, month - 1, day);
+                    const dateStr = date.toISOString().split('T')[0];
+                    const hasEvent = agendaItems.some(item => item.vencimento === dateStr && !item.pago);
+                    const isPago = agendaItems.some(item => item.vencimento === dateStr && item.pago);
+                    html += `<div class="day other-month ${hasEvent ? 'has-event' : ''} ${isPago ? 'pago' : ''}">${day}</div>`;
+                }
+
+                // Dias do mês atual
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const date = new Date(year, month, day);
+                    const dateStr = date.toISOString().split('T')[0];
+                    const isToday = dateStr === todayStr;
+                    const isSelected = dateStr === selectedDate.toISOString().split('T')[0];
+                    const hasEvent = agendaItems.some(item => item.vencimento === dateStr && !item.pago);
+                    const isPago = agendaItems.some(item => item.vencimento === dateStr && item.pago);
+
+                    let classes = 'day';
+                    if (isToday) classes += ' today';
+                    if (isSelected) classes += ' selected';
+                    if (hasEvent) classes += ' has-event';
+                    if (isPago) classes += ' pago';
+
+                    html += `
+                        <div class="${classes}" data-date="${dateStr}" onclick="selectDate('${dateStr}')">
+                            ${day}
+                        </div>
+                    `;
+                }
+
+                // Dias do próximo mês para completar
+                const totalDays = firstDay + daysInMonth;
+                const remainingDays = (7 - (totalDays % 7)) % 7;
+                for (let day = 1; day <= remainingDays; day++) {
+                    const date = new Date(year, month + 1, day);
+                    const dateStr = date.toISOString().split('T')[0];
+                    const hasEvent = agendaItems.some(item => item.vencimento === dateStr && !item.pago);
+                    const isPago = agendaItems.some(item => item.vencimento === dateStr && item.pago);
+                    html += `<div class="day other-month ${hasEvent ? 'has-event' : ''} ${isPago ? 'pago' : ''}">${day}</div>`;
+                }
+
+                grid.innerHTML = html;
+            }
+
+            function selectDate(dateStr) {
+                selectedDate = new Date(dateStr + 'T00:00:00');
+                renderCalendar();
+
+                // Filtrar agenda para a data selecionada
+                const filtered = agendaItems.filter(item => item.vencimento === dateStr);
+                if (filtered.length > 0) {
+                    const total = filtered.reduce((sum, item) => sum + item.valor, 0);
+                    const pagas = filtered.filter(item => item.pago).length;
+                    showNotification(
+                        `📅 ${new Date(dateStr).toLocaleDateString('pt-BR')}`,
+                        `${filtered.length} conta(s) - Total: ${formatCurrency(total)} (${pagas} pagas)`,
+                        'info',
+                        4000
+                    );
+                } else {
+                    showNotification(
+                        '📅 Data selecionada',
+                        `Nenhuma conta agendada para ${new Date(dateStr).toLocaleDateString('pt-BR')}`,
+                        'info',
+                        3000
+                    );
+                }
+            }
+
+            function changeMonth(delta) {
+                currentDate.setMonth(currentDate.getMonth() + delta);
+                renderCalendar();
+            }
+
+            function goToToday() {
+                currentDate = new Date();
+                selectedDate = new Date();
+                renderCalendar();
+            }
+
+            // ===== VERIFICAÇÕES EM SEGUNDO PLANO =====
             function checkOverdueNotifications() {
                 const hoje = new Date();
                 hoje.setHours(0, 0, 0, 0);
@@ -1403,7 +1743,6 @@
                     dataVenc.setHours(0, 0, 0, 0);
                     const diff = Math.ceil((dataVenc - hoje) / (1000 * 60 * 60 * 24));
 
-                    // Vencidas
                     if (diff < 0) {
                         showNotification(
                             '⚠️ Conta vencida!',
@@ -1412,9 +1751,7 @@
                             8000
                         );
                         notified = true;
-                    }
-                    // Vence hoje
-                    else if (diff === 0) {
+                    } else if (diff === 0) {
                         showNotification(
                             '🔔 Conta vence hoje!',
                             `${item.descricao} - ${formatCurrency(item.valor)} vence hoje.`,
@@ -1422,9 +1759,7 @@
                             7000
                         );
                         notified = true;
-                    }
-                    // Vence em até 3 dias
-                    else if (diff <= 3) {
+                    } else if (diff <= 3) {
                         showNotification(
                             '📅 Conta próxima do vencimento',
                             `${item.descricao} - ${formatCurrency(item.valor)} vence em ${diff} dias.`,
@@ -1438,7 +1773,6 @@
                 return notified;
             }
 
-            // ===== VERIFICAR SALDO BAIXO =====
             function checkLowBalance() {
                 const metrics = calculateMetrics();
                 if (metrics.saldo < 0) {
@@ -1461,27 +1795,6 @@
                 return false;
             }
 
-            // ===== VERIFICAR GASTOS POR CATEGORIA =====
-            function checkCategorySpending() {
-                const metrics = calculateMetrics();
-                const entries = Object.entries(metrics.categorias).sort((a, b) => b[1] - a[1]);
-
-                if (entries.length > 0) {
-                    const top = entries[0];
-                    if (top[1] > 1000) {
-                        showNotification(
-                            '📊 Gastos elevados',
-                            `Sua maior despesa é em "${top[0]}": ${formatCurrency(top[1])}.`,
-                            'info',
-                            5000
-                        );
-                        return true;
-                    }
-                }
-                return false;
-            }
-
-            // ===== VERIFICAR ECONOMIA =====
             function checkSavings() {
                 const metrics = calculateMetrics();
                 const totalEntradas = metrics.totalEntradas + metrics.totalRendimentos;
@@ -1510,48 +1823,27 @@
                 return false;
             }
 
-            // ===== VERIFICAÇÕES PERIÓDICAS =====
             function runBackgroundChecks() {
-                // Verificar contas vencendo
                 checkOverdueNotifications();
-
-                // Verificar saldo
                 checkLowBalance();
-
-                // Verificar gastos por categoria
-                checkCategorySpending();
-
-                // Verificar economia
                 checkSavings();
             }
 
-            // ===== AGENDAR VERIFICAÇÕES =====
             function scheduleBackgroundChecks() {
-                // Executar imediatamente
-                setTimeout(() => {
-                    runBackgroundChecks();
-                }, 1000);
-
-                // Executar a cada 30 minutos
+                setTimeout(() => { runBackgroundChecks(); }, 1000);
+                setInterval(() => { runBackgroundChecks(); }, 30 * 60 * 1000);
                 setInterval(() => {
-                    runBackgroundChecks();
-                }, 30 * 60 * 1000);
-
-                // Executar a cada hora com verificação mais completa
-                setInterval(() => {
-                    // Verificar apenas notificações importantes
                     checkOverdueNotifications();
                     checkLowBalance();
                 }, 60 * 60 * 1000);
 
-                // Verificar ao mudar para a aba
                 document.addEventListener('visibilitychange', () => {
                     if (!document.hidden) {
                         runBackgroundChecks();
+                        renderCalendar();
                     }
                 });
 
-                // Verificar ao carregar a página
                 window.addEventListener('load', () => {
                     setTimeout(runBackgroundChecks, 2000);
                 });
@@ -1929,8 +2221,12 @@
             function renderAll() {
                 renderDashboard();
                 renderCharts();
+                renderCalendar();
                 renderAgenda();
                 renderTable();
+
+                // Atualizar ano no rodapé
+                document.getElementById('footerYear').textContent = new Date().getFullYear();
             }
 
             // ===== AGENDA: ADICIONAR =====
@@ -2193,11 +2489,17 @@
                 document.getElementById('agendaData').value = dataStr;
             }
 
+            // ===== EXPOR FUNÇÕES GLOBAIS =====
+            window.selectDate = selectDate;
+            window.pagarAgenda = pagarAgenda;
+            window.deleteAgenda = deleteAgenda;
+            window.editTransaction = editTransaction;
+            window.deleteTransaction = deleteTransaction;
+            window.showNotification = showNotification;
+
             // ===== INIT =====
             function init() {
-                // Solicitar permissão de notificação
                 requestNotificationPermission();
-
                 loadTheme();
                 loadData();
                 renderAll();
@@ -2205,7 +2507,6 @@
                 setupCategoryCustom();
                 setDefaultDate();
 
-                // Agendar verificações em segundo plano
                 scheduleBackgroundChecks();
 
                 document.getElementById('themeToggle').addEventListener('click', toggleTheme);
@@ -2218,31 +2519,27 @@
                 document.getElementById('editModal').addEventListener('click', closeModalOutside);
                 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
-                // Observar mudanças de tema para atualizar gráficos
+                document.getElementById('prevMonth').addEventListener('click', () => changeMonth(-1));
+                document.getElementById('nextMonth').addEventListener('click', () => changeMonth(1));
+                document.getElementById('todayBtn').addEventListener('click', goToToday);
+
                 const observer = new MutationObserver(() => {
                     renderCharts();
                 });
                 observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-                // Notificação inicial
                 setTimeout(() => {
                     showNotification(
                         '👋 Bem-vindo!',
-                        'Gestor Financeiro v5.1 está pronto. Acompanhe suas finanças com inteligência.',
+                        'Gestor Financeiro v5.2 está pronto. Acompanhe suas finanças com inteligência e fé.',
                         'info',
                         5000
                     );
                 }, 1500);
             }
 
-            window.editTransaction = editTransaction;
-            window.deleteTransaction = deleteTransaction;
-            window.pagarAgenda = pagarAgenda;
-            window.deleteAgenda = deleteAgenda;
-            window.showNotification = showNotification;
-
             init();
         })();
     </script>
 </body>
-</html>
+    </html>
