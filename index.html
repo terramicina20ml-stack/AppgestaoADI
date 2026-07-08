@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gestor Financeiro · v5.1</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* ===== VARIÁVEIS ===== */
+        :root {
+            --bg-primary: #f0f4fa;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-hover: #f0f4fa;
+            --bg-input: #fafcff;
+            --text-primary: #0b1e33;
+            --text-secondary: #3d536b;
+            --text-muted: #6d7e95;
+            --border-color: #e6ecf3;
+            --shadow: 0 8px 24px rgba(0, 20, 40, 0.06);
+            --shadow-hover: 0 12px 32px rgba(0, 20, 40, 0.10);
+            --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.15);
+            --gradient-primary: linear-gradient(135deg, #1e3a5f, #2a5298);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-xl: 28px;
+            --radius-full: 9999px;
+            --notification-success: #0f7b4b;
+            --notification-warning: #e67e22;
+            --notification-danger: #c62828;
+            --notification-info: #1e3a5f;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f1a2e;
+            --bg-secondary: #1a2744;
+            --bg-card: #1a2744;
+            --bg-hover: #243456;
+            --bg-input: #1f2f4a;
+            --text-primary: #e8edf5;
+            --text-secondary: #b0c4d8;
+            --text-muted: #8a9bb0;
+            --border-color: #2a3d5e;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.4);
+            --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.5);
+            --gradient-primary: linear-gradient(135deg, #2a5298, #3a6ab8);
+        }
+
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px 16px 40px;
+            transition: var(--transition);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+        /* ===== NOTIFICAÇÕES ===== */
+        .notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 400px;
+            width: 100%;
+            pointer-events: none;
+        }
+
+        .notification {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            box-shadow: var(--shadow-modal);
+            border-left: 4px solid var(--notification-info);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            animation: slideInRight 0.4s ease;
+            pointer-events: auto;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+        }
+
+        .notification:hover {
+            transform: translateX(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .notification.success { border-left-color: var(--notification-success); }
+        .notification.warning { border-left-color: var(--notification-warning); }
+        .notification.danger { border-left-color: var(--notification-danger); }
+        .notification.info { border-left-color: var(--notification-info); }
+
+        .notification-icon {
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .notification.success .notification-icon { color: var(--notification-success); }
+        .notification.warning .notification-icon { color: var(--notification-warning); }
+        .notification.danger .notification-icon { color: var(--notification-danger); }
+        .notification.info .notification-icon { color: var(--notification-info); }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .notification-message {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .notification-time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            opacity: 0.7;
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 4px;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .notification-close:hover {
+            color: var(--text-primary);
+            transform: rotate(90deg);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(60px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(60px);
+            }
+        }
+
+        .notification.removing {
+            animation: slideOutRight 0.3s ease forwards;
+        }
+
+        /* ===== BADGE DE NOTIFICAÇÃO ===== */
+        .notification-badge {
+            position: relative;
+        }
+
+        .notification-badge .badge-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #c62828;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-card);
+            animation: pulseBadge 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseBadge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* ===== HEADER ===== */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            max-width: 1400px;
+            margin: 0 auto 28px;
+            width: 100%;
+            animation: fadeDown 0.6s ease;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: var(--gradient-primary);
+            color: white;
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 8px 16px -6px rgba(30, 58, 95, 0.3);
+            transition: var(--transition);
+            animation: pulseLogo 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseLogo {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .logo-area h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+            transition: var(--transition);
+        }
+
+        .logo-area span {
+            font-weight: 400;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            background: var(--bg-hover);
+            padding: 4px 14px;
+            border-radius: var(--radius-full);
+            margin-left: 6px;
+            transition: var(--transition);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--text-muted);
+            transform: scale(1.02);
+        }
+
+        .reset-btn {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            padding: 8px 18px;
+            border-radius: var(--radius-full);
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .reset-btn:hover {
+            background: #ffebee;
+            border-color: #e57373;
+            color: #b71c1c;
+        }
+
+        /* ===== ANIMAÇÕES ===== */
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .fade-up { animation: fadeUp 0.5s ease forwards; }
+        .fade-in { animation: fadeIn 0.4s ease forwards; }
+        .slide-in { animation: slideIn 0.3s ease forwards; }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+
+        /* ===== DASHBOARD ===== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .dash-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px 18px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dash-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-primary);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .dash-card:hover::before { opacity: 1; }
+        .dash-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .dash-card .label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dash-card .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 6px;
+            letter-spacing: -0.5px;
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .dash-card .value.positive { color: #0f7b4b; }
+        .dash-card .value.negative { color: #c62828; }
+        .dash-card .value.neutral { color: var(--text-primary); }
+        .dash-card .value.warning { color: #e67e22; }
+
+        .dash-card .trend {
+            font-size: 0.75rem;
+            margin-top: 4px;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        /* ===== CHARTS ===== */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .chart-box {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px 20px 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .chart-box:hover { box-shadow: var(--shadow-hover); }
+
+        .chart-box h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 240px;
+        }
+
+        /* ===== AGENDA ===== */
+        .agenda-panel {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 28px;
+            transition: var(--transition);
+        }
+
+        .agenda-panel:hover { box-shadow: var(--shadow-hover); }
+
+        .agenda-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .agenda-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .agenda-stats {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .agenda-stat {
+            padding: 6px 16px;
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            font-weight: 500;
+            background: var(--bg-hover);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .agenda-stat .num { font-weight: 700; font-size: 1rem; }
+        .agenda-stat.vencer { background: #fff3db; color: #a86800; }
+        .agenda-stat.vencidas { background: #fee9e7; color: #b71c1c; }
+        .agenda-stat.pagas { background: #e4f3ea; color: #0f7b4b; }
+
+        [data-theme="dark"] .agenda-stat.vencer { background: #3d2e00; color: #f5c542; }
+        [data-theme="dark"] .agenda-stat.vencidas { background: #3d1a1a; color: #ef8a8a; }
+        [data-theme="dark"] .agenda-stat.pagas { background: #1a3d2a; color: #6fcf97; }
+
+        /* ===== FORMULÁRIOS ===== */
+        .form-panel {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 24px 24px 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 28px;
+            transition: var(--transition);
+        }
+
+        .form-panel:hover { box-shadow: var(--shadow-hover); }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 14px 12px;
+        }
+
+        .form-group {
+            flex: 1 0 140px;
+            min-width: 120px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            transition: var(--transition);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #1e3a5f;
+            box-shadow: 0 0 0 4px rgba(30, 58, 95, 0.08);
+        }
+
+        .form-group input::placeholder { color: var(--text-muted); }
+
+        .categoria-select-wrapper {
+            position: relative;
+        }
+
+        .categoria-select-wrapper select {
+            appearance: none;
+            padding-right: 40px;
+            cursor: pointer;
+        }
+
+        .categoria-select-wrapper .categoria-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.1rem;
+            pointer-events: none;
+        }
+
+        .btn-submit {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 8px 18px -6px rgba(30, 58, 95, 0.3);
+            margin-top: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-submit:hover {
+            transform: scale(1.03) translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(30, 58, 95, 0.4);
+        }
+
+        .btn-submit:active { transform: scale(0.97); }
+
+        /* ===== AGENDA FORM ===== */
+        .agenda-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr auto;
+            gap: 12px;
+            margin-bottom: 20px;
+            align-items: end;
+        }
+
+        .btn-add-agenda {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 8px 18px -6px rgba(30, 58, 95, 0.3);
+            white-space: nowrap;
+            height: 42px;
+            align-self: end;
+        }
+
+        .btn-add-agenda:hover {
+            transform: scale(1.03) translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(30, 58, 95, 0.4);
+        }
+
+        /* ===== AGENDA LIST ===== */
+        .agenda-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .agenda-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--bg-hover);
+            border-radius: var(--radius-md);
+            border-left: 4px solid #1e3a5f;
+            transition: var(--transition);
+            animation: slideIn 0.3s ease;
+        }
+
+        .agenda-item:hover { background: var(--bg-input); }
+        .agenda-item.vencer { border-left-color: #e67e22; }
+        .agenda-item.vencidas { border-left-color: #c62828; background: var(--bg-hover); }
+        .agenda-item.pagas { border-left-color: #0f7b4b; }
+
+        .agenda-item-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+
+        .agenda-item-info .status-icon { font-size: 1.2rem; }
+        .agenda-item-info .agenda-desc { font-weight: 500; color: var(--text-primary); }
+
+        .agenda-item-info .agenda-cat {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            padding: 2px 12px;
+            border-radius: var(--radius-full);
+            background: var(--bg-card);
+        }
+
+        .agenda-item-info .agenda-date {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .agenda-item-info .agenda-valor {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .agenda-item-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .agenda-item-actions button {
+            background: none;
+            border: none;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-muted);
+        }
+
+        .agenda-item-actions button:hover { background: var(--bg-card); }
+        .agenda-item-actions .pay-btn { color: #0f7b4b; }
+        .agenda-item-actions .pay-btn:hover { background: #e4f3ea; }
+        .agenda-item-actions .delete-btn:hover { color: #c62828; background: #fee9e7; }
+
+        [data-theme="dark"] .agenda-item-actions .pay-btn:hover { background: #1a3d2a; }
+        [data-theme="dark"] .agenda-item-actions .delete-btn:hover { background: #3d1a1a; }
+
+        .agenda-empty {
+            text-align: center;
+            padding: 32px 16px;
+            color: var(--text-muted);
+        }
+
+        .agenda-empty i {
+            font-size: 2.5rem;
+            opacity: 0.3;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        /* ===== BADGES ===== */
+        .badge-type {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--bg-hover);
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .badge-type.entrada { background: #e4f3ea; color: #0f7b4b; }
+        .badge-type.saída { background: #fee9e7; color: #b71c1c; }
+        .badge-type.rendimento { background: #fff3db; color: #a86800; }
+
+        [data-theme="dark"] .badge-type.entrada { background: #1a3d2a; color: #6fcf97; }
+        [data-theme="dark"] .badge-type.saída { background: #3d1a1a; color: #ef8a8a; }
+        [data-theme="dark"] .badge-type.rendimento { background: #3d2e00; color: #f5c542; }
+
+        .cat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px 4px 8px;
+            border-radius: var(--radius-full);
+            font-size: 0.78rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        /* ===== TABELA ===== */
+        .table-panel {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 6px 4px 4px 4px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+            transition: var(--transition);
+        }
+
+        .table-panel:hover { box-shadow: var(--shadow-hover); }
+
+        .table-wrapper { padding: 8px 14px 14px; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 16px 8px 12px 8px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 2px solid var(--border-color);
+            letter-spacing: 0.3px;
+            transition: var(--transition);
+        }
+
+        th:last-child { text-align: center; }
+
+        td {
+            padding: 14px 8px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+            vertical-align: middle;
+            transition: var(--transition);
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: var(--bg-hover); }
+
+        .value-cell { font-weight: 600; text-align: right; }
+        .action-cell { text-align: center; white-space: nowrap; }
+
+        .action-btn {
+            background: none;
+            border: none;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .action-btn:hover { background: var(--bg-hover); }
+        .action-btn.edit-btn:hover { color: #1e3a5f; background: var(--bg-hover); }
+        .action-btn.delete-btn:hover { color: #c62828; background: #fee9e7; }
+
+        [data-theme="dark"] .action-btn.edit-btn:hover { color: #6a9bd5; }
+        [data-theme="dark"] .action-btn.delete-btn:hover { background: #3d1a1a; }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 16px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 2.8rem;
+            opacity: 0.3;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        /* ===== FILTER BAR ===== */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding: 0 8px;
+        }
+
+        .filter-btn {
+            padding: 6px 16px;
+            border-radius: var(--radius-full);
+            border: 1.5px solid var(--border-color);
+            background: transparent;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--text-muted);
+            transform: translateY(-1px);
+        }
+
+        .filter-btn.active {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: #1e3a5f;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal-box {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 32px 28px;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: var(--shadow-modal);
+            border: 1px solid var(--border-color);
+            animation: fadeUp 0.3s ease;
+            transition: var(--transition);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 1.4rem;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: var(--transition);
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+            background: var(--bg-hover);
+            transform: rotate(90deg);
+        }
+
+        .modal-form .form-group { margin-bottom: 16px; }
+        .modal-form .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .modal-form .form-group input,
+        .modal-form .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .modal-form .form-group input:focus,
+        .modal-form .form-group select:focus {
+            border-color: #1e3a5f;
+            box-shadow: 0 0 0 4px rgba(30, 58, 95, 0.08);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border-radius: var(--radius-full);
+            border: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-save-edit {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .btn-save-edit:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 18px -6px rgba(30, 58, 95, 0.3);
+        }
+
+        .btn-cancel-edit {
+            background: var(--bg-hover);
+            color: var(--text-secondary);
+        }
+
+        .btn-cancel-edit:hover { background: var(--border-color); }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 1024px) {
+            .agenda-form { grid-template-columns: 1fr 1fr 1fr; }
+        }
+
+        @media (max-width: 900px) {
+            .charts-row { grid-template-columns: 1fr; }
+            .agenda-form { grid-template-columns: 1fr 1fr; }
+            .dash-card .value { font-size: 1.5rem; }
+            .notification-container { max-width: 100%; right: 10px; left: 10px; top: 10px; }
+        }
+
+        @media (max-width: 700px) {
+            .app-header { flex-direction: column; align-items: stretch; }
+            .logo-area h1 { font-size: 1.5rem; }
+            .logo-area span { font-size: 0.75rem; }
+            .form-group { flex: 1 0 100%; }
+            .btn-submit { width: 100%; justify-content: center; }
+            .dashboard-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .dash-card { padding: 14px 12px; }
+            .dash-card .value { font-size: 1.3rem; }
+            .header-actions { flex-wrap: wrap; justify-content: flex-start; }
+            .modal-box { padding: 24px 18px; }
+            .filter-bar { justify-content: center; }
+            .agenda-form { grid-template-columns: 1fr; }
+            .btn-add-agenda { width: 100%; justify-content: center; }
+            .agenda-item { flex-direction: column; align-items: stretch; gap: 8px; }
+            .agenda-item-actions { justify-content: flex-end; }
+            .agenda-header { flex-direction: column; align-items: stretch; }
+            .agenda-stats { justify-content: space-around; }
+            .theme-toggle span { display: none; }
+            .reset-btn span { display: none; }
+            .chart-container { height: 200px; }
+            .notification-container { max-width: 100%; right: 8px; left: 8px; top: 8px; }
+        }
+
+        @media (max-width: 420px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .logo-area span { display: none; }
+            .dash-card .value { font-size: 1.2rem; }
+            .agenda-stats { font-size: 0.7rem; }
+            .agenda-stat { padding: 4px 10px; }
+            .agenda-item-info { gap: 8px; }
+            .agenda-item-info .agenda-desc { font-size: 0.9rem; }
+            .agenda-item-info .agenda-valor { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== NOTIFICAÇÕES ===== -->
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <header class="app-header">
+        <div class="logo-area">
+            <div class="logo-icon"><i class="fas fa-wallet"></i></div>
+            <h1>Gestor <span>v5.1</span></h1>
+        </div>
+        <div class="header-actions">
+            <button class="theme-toggle" id="themeToggle" title="Alternar tema">
+                <i class="fas fa-moon"></i>
+                <span>Tema</span>
+            </button>
+            <button class="reset-btn" id="resetBtn">
+                <i class="fas fa-trash-alt"></i>
+                <span>Limpar</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- DASHBOARD -->
+        <div class="dashboard-grid">
+            <div class="dash-card fade-up delay-1">
+                <div class="label"><i class="fas fa-coins"></i> Saldo atual</div>
+                <div class="value neutral" id="dashSaldo">R$ 0,00</div>
+                <div class="trend" id="dashEconomia"><i class="fas fa-piggy-bank"></i> Economia: R$ 0,00</div>
+            </div>
+            <div class="dash-card fade-up delay-2">
+                <div class="label"><i class="fas fa-arrow-up" style="color:#0f7b4b;"></i> Entradas</div>
+                <div class="value positive" id="dashEntradas">R$ 0,00</div>
+                <div class="trend"><i class="fas fa-calendar-alt"></i> Últimos 30 dias</div>
+            </div>
+            <div class="dash-card fade-up delay-3">
+                <div class="label"><i class="fas fa-arrow-down" style="color:#c62828;"></i> Saídas</div>
+                <div class="value negative" id="dashSaidas">R$ 0,00</div>
+                <div class="trend"><i class="fas fa-calendar-alt"></i> Últimos 30 dias</div>
+            </div>
+            <div class="dash-card fade-up delay-4">
+                <div class="label"><i class="fas fa-chart-line" style="color:#a86800;"></i> Rendimentos</div>
+                <div class="value neutral" id="dashRendimentos">R$ 0,00</div>
+                <div class="trend"><i class="fas fa-percent"></i> Passivos</div>
+            </div>
+        </div>
+
+        <!-- GRÁFICOS -->
+        <div class="charts-row">
+            <div class="chart-box fade-up delay-1">
+                <h3><i class="fas fa-chart-bar"></i> Receitas x Despesas</h3>
+                <div class="chart-container">
+                    <canvas id="receitasDespesasChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-box fade-up delay-2">
+                <h3><i class="fas fa-chart-pie"></i> Gastos por Categoria</h3>
+                <div class="chart-container">
+                    <canvas id="categoriasChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- AGENDA -->
+        <div class="agenda-panel fade-up delay-2">
+            <div class="agenda-header">
+                <h2><i class="fas fa-calendar-alt"></i> Agenda Financeira</h2>
+                <div class="agenda-stats">
+                    <span class="agenda-stat vencer"><i class="fas fa-clock"></i> A vencer: <span class="num" id="agendaVencer">0</span></span>
+                    <span class="agenda-stat vencidas"><i class="fas fa-exclamation-circle"></i> Vencidas: <span class="num" id="agendaVencidas">0</span></span>
+                    <span class="agenda-stat pagas"><i class="fas fa-check-circle"></i> Pagas: <span class="num" id="agendaPagas">0</span></span>
+                </div>
+            </div>
+
+            <form class="agenda-form" id="agendaForm">
+                <div class="form-group">
+                    <label for="agendaDesc">Descrição</label>
+                    <input id="agendaDesc" type="text" placeholder="Ex: Conta de luz" required />
+                </div>
+                <div class="form-group">
+                    <label for="agendaCategoria">Categoria</label>
+                    <select id="agendaCategoria">
+                        <option value="Alimentação">🍽️ Alimentação</option>
+                        <option value="Transporte">🚗 Transporte</option>
+                        <option value="Moradia">🏠 Moradia</option>
+                        <option value="Saúde">🏥 Saúde</option>
+                        <option value="Educação">📚 Educação</option>
+                        <option value="Lazer">🎮 Lazer</option>
+                        <option value="Cartão">💳 Cartão</option>
+                        <option value="Outros">📦 Outros</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="agendaValor">Valor (R$)</label>
+                    <input id="agendaValor" type="number" step="0.01" placeholder="0,00" required />
+                </div>
+                <div class="form-group">
+                    <label for="agendaData">Vencimento</label>
+                    <input id="agendaData" type="date" required />
+                </div>
+                <button type="submit" class="btn-add-agenda"><i class="fas fa-plus-circle"></i> Adicionar</button>
+            </form>
+
+            <div class="agenda-list" id="agendaList">
+                <div class="agenda-empty">
+                    <i class="fas fa-calendar-plus"></i>
+                    Nenhuma conta agendada.<br />
+                    <span style="font-size:0.9rem;">Adicione suas contas acima.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORMULÁRIO TRANSAÇÃO -->
+        <div class="form-panel fade-up delay-3">
+            <form id="transactionForm" class="form-row">
+                <div class="form-group">
+                    <label for="tipoSelect"><i class="far fa-circle"></i> Tipo</label>
+                    <select id="tipoSelect">
+                        <option value="Entrada">Entrada</option>
+                        <option value="Saída" selected>Saída</option>
+                        <option value="Rendimento">Rendimento</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="categoriaSelect"><i class="fas fa-tag"></i> Categoria</label>
+                    <div class="categoria-select-wrapper">
+                        <select id="categoriaSelect">
+                            <option value="Alimentação">🍽️ Alimentação</option>
+                            <option value="Transporte">🚗 Transporte</option>
+                            <option value="Moradia">🏠 Moradia</option>
+                            <option value="Saúde">🏥 Saúde</option>
+                            <option value="Educação">📚 Educação</option>
+                            <option value="Lazer">🎮 Lazer</option>
+                            <option value="Cartão">💳 Cartão</option>
+                            <option value="Outros">📦 Outros</option>
+                            <option value="Personalizado">✏️ Personalizado</option>
+                        </select>
+                        <span class="categoria-icon" id="categoriaIcon">🍽️</span>
+                    </div>
+                </div>
+                <div class="form-group" id="customCategoriaGroup" style="display:none;">
+                    <label for="customCategoriaInput">Categoria personalizada</label>
+                    <input id="customCategoriaInput" type="text" placeholder="Ex: Viagem" />
+                </div>
+                <div class="form-group">
+                    <label for="descricaoInput"><i class="fas fa-pen"></i> Descrição</label>
+                    <input id="descricaoInput" type="text" placeholder="Ex: Supermercado" />
+                </div>
+                <div class="form-group">
+                    <label for="valorInput"><i class="fas fa-dollar-sign"></i> Valor (R$)</label>
+                    <input id="valorInput" type="number" step="0.01" placeholder="0,00" />
+                </div>
+                <button type="submit" class="btn-submit"><i class="fas fa-plus-circle"></i> Adicionar</button>
+            </form>
+        </div>
+
+        <!-- TABELA -->
+        <div class="table-panel fade-up delay-4">
+            <div class="table-wrapper">
+                <div class="filter-bar">
+                    <button class="filter-btn active" data-filter="todos"><i class="fas fa-list"></i> Todos</button>
+                    <button class="filter-btn" data-filter="Entrada"><i class="fas fa-arrow-up" style="color:#0f7b4b;"></i> Entradas</button>
+                    <button class="filter-btn" data-filter="Saída"><i class="fas fa-arrow-down" style="color:#c62828;"></i> Saídas</button>
+                    <button class="filter-btn" data-filter="Rendimento"><i class="fas fa-chart-line" style="color:#a86800;"></i> Rendimentos</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Categoria</th>
+                            <th>Descrição</th>
+                            <th style="text-align:right;">Valor</th>
+                            <th style="text-align:center; width:120px;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+                <div id="emptyMessage" class="empty-state">
+                    <i class="fas fa-receipt"></i>
+                    Nenhum lançamento ainda.<br />
+                    <span style="font-size:0.9rem;">Adicione sua primeira transação acima.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2><i class="fas fa-pencil-alt" style="margin-right:10px;color:#1e3a5f;"></i>Editar transação</h2>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <form id="editForm" class="modal-form">
+                <input type="hidden" id="editIndex" />
+                <div class="form-group">
+                    <label for="editTipo">Tipo</label>
+                    <select id="editTipo">
+                        <option value="Entrada">Entrada</option>
+                        <option value="Saída">Saída</option>
+                        <option value="Rendimento">Rendimento</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editCategoria">Categoria</label>
+                    <input id="editCategoria" type="text" placeholder="Ex: Alimentação" />
+                </div>
+                <div class="form-group">
+                    <label for="editDescricao">Descrição</label>
+                    <input id="editDescricao" type="text" placeholder="Ex: Supermercado" />
+                </div>
+                <div class="form-group">
+                    <label for="editValor">Valor (R$)</label>
+                    <input id="editValor" type="number" step="0.01" placeholder="0,00" />
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel-edit" id="cancelEdit">Cancelar</button>
+                    <button type="submit" class="btn-save-edit"><i class="fas fa-save"></i> Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ===== CONSTANTES =====
+            const STORAGE_KEY = 'gf51_data';
+            const AGENDA_KEY = 'gf51_agenda';
+            const THEME_KEY = 'gf51_theme';
+            const NOTIFICATIONS_KEY = 'gf51_notifications';
+
+            let transactions = [];
+            let agendaItems = [];
+            let charts = { receitasDespesas: null, categorias: null };
+            let currentFilter = 'todos';
+            let currentTheme = 'light';
+            let notificationTimeout = null;
+
+            // ===== CATEGORIAS =====
+            const categoryIcons = {
+                'Alimentação': '🍽️',
+                'Transporte': '🚗',
+                'Moradia': '🏠',
+                'Saúde': '🏥',
+                'Educação': '📚',
+                'Lazer': '🎮',
+                'Cartão': '💳',
+                'Outros': '📦',
+                'Personalizado': '✏️'
+            };
+
+            const categoryColors = {
+                'Alimentação': '#f39c12',
+                'Transporte': '#3498db',
+                'Moradia': '#e74c3c',
+                'Saúde': '#2ecc71',
+                'Educação': '#9b59b6',
+                'Lazer': '#e67e22',
+                'Cartão': '#1abc9c',
+                'Outros': '#95a5a6'
+            };
+
+            // ===== SISTEMA DE NOTIFICAÇÕES =====
+            function showNotification(title, message, type = 'info', duration = 5000) {
+                const container = document.getElementById('notificationContainer');
+
+                const icons = {
+                    success: 'fas fa-check-circle',
+                    warning: 'fas fa-exclamation-triangle',
+                    danger: 'fas fa-times-circle',
+                    info: 'fas fa-info-circle'
+                };
+
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+                notification.innerHTML = `
+                    <div class="notification-icon"><i class="${icons[type] || icons.info}"></i></div>
+                    <div class="notification-content">
+                        <div class="notification-title">${title}</div>
+                        <div class="notification-message">${message}</div>
+                        <div class="notification-time">${timeStr}</div>
+                    </div>
+                    <button class="notification-close" onclick="this.closest('.notification').remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+
+                // Adicionar ao container
+                container.appendChild(notification);
+
+                // Auto-remover após duração
+                const timeoutId = setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.classList.add('removing');
+                        setTimeout(() => {
+                            if (notification.parentNode) notification.remove();
+                        }, 300);
+                    }
+                }, duration);
+
+                // Salvar timeout para limpeza
+                notification._timeoutId = timeoutId;
+
+                // Click para fechar
+                notification.addEventListener('click', function(e) {
+                    if (!e.target.closest('.notification-close')) {
+                        this.classList.add('removing');
+                        setTimeout(() => {
+                            if (this.parentNode) this.remove();
+                        }, 300);
+                        clearTimeout(this._timeoutId);
+                    }
+                });
+
+                // Notificação do navegador (se permitido)
+                if (Notification.permission === 'granted') {
+                    new Notification(title, {
+                        body: message,
+                        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">💰</text></svg>'
+                    });
+                }
+
+                return notification;
+            }
+
+            // ===== SOLICITAR PERMISSÃO DE NOTIFICAÇÃO =====
+            function requestNotificationPermission() {
+                if ('Notification' in window && Notification.permission === 'default') {
+                    Notification.requestPermission();
+                }
+            }
+
+            // ===== VERIFICAR CONTAS VENCENDO =====
+            function checkOverdueNotifications() {
+                const hoje = new Date();
+                hoje.setHours(0, 0, 0, 0);
+
+                let notified = false;
+
+                agendaItems.forEach(item => {
+                    if (item.pago) return;
+
+                    const dataVenc = new Date(item.vencimento);
+                    dataVenc.setHours(0, 0, 0, 0);
+                    const diff = Math.ceil((dataVenc - hoje) / (1000 * 60 * 60 * 24));
+
+                    // Vencidas
+                    if (diff < 0) {
+                        showNotification(
+                            '⚠️ Conta vencida!',
+                            `${item.descricao} - ${formatCurrency(item.valor)} venceu há ${Math.abs(diff)} dias.`,
+                            'danger',
+                            8000
+                        );
+                        notified = true;
+                    }
+                    // Vence hoje
+                    else if (diff === 0) {
+                        showNotification(
+                            '🔔 Conta vence hoje!',
+                            `${item.descricao} - ${formatCurrency(item.valor)} vence hoje.`,
+                            'warning',
+                            7000
+                        );
+                        notified = true;
+                    }
+                    // Vence em até 3 dias
+                    else if (diff <= 3) {
+                        showNotification(
+                            '📅 Conta próxima do vencimento',
+                            `${item.descricao} - ${formatCurrency(item.valor)} vence em ${diff} dias.`,
+                            'warning',
+                            6000
+                        );
+                        notified = true;
+                    }
+                });
+
+                return notified;
+            }
+
+            // ===== VERIFICAR SALDO BAIXO =====
+            function checkLowBalance() {
+                const metrics = calculateMetrics();
+                if (metrics.saldo < 0) {
+                    showNotification(
+                        '⚠️ Saldo negativo!',
+                        `Seu saldo atual é de ${formatCurrency(metrics.saldo)}. Atenção às suas finanças!`,
+                        'danger',
+                        8000
+                    );
+                    return true;
+                } else if (metrics.saldo < 100) {
+                    showNotification(
+                        '💡 Saldo baixo',
+                        `Seu saldo atual é de ${formatCurrency(metrics.saldo)}. Considere reduzir gastos.`,
+                        'warning',
+                        6000
+                    );
+                    return true;
+                }
+                return false;
+            }
+
+            // ===== VERIFICAR GASTOS POR CATEGORIA =====
+            function checkCategorySpending() {
+                const metrics = calculateMetrics();
+                const entries = Object.entries(metrics.categorias).sort((a, b) => b[1] - a[1]);
+
+                if (entries.length > 0) {
+                    const top = entries[0];
+                    if (top[1] > 1000) {
+                        showNotification(
+                            '📊 Gastos elevados',
+                            `Sua maior despesa é em "${top[0]}": ${formatCurrency(top[1])}.`,
+                            'info',
+                            5000
+                        );
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            // ===== VERIFICAR ECONOMIA =====
+            function checkSavings() {
+                const metrics = calculateMetrics();
+                const totalEntradas = metrics.totalEntradas + metrics.totalRendimentos;
+                const totalSaidas = metrics.totalSaidas;
+
+                if (totalEntradas > 0) {
+                    const savingsRate = ((totalEntradas - totalSaidas) / totalEntradas) * 100;
+                    if (savingsRate > 20) {
+                        showNotification(
+                            '🎉 Ótima economia!',
+                            `Você está economizando ${savingsRate.toFixed(1)}% da sua renda. Continue assim!`,
+                            'success',
+                            5000
+                        );
+                        return true;
+                    } else if (savingsRate < 0) {
+                        showNotification(
+                            '⚠️ Gastos acima da renda',
+                            `Você está gastando ${Math.abs(savingsRate).toFixed(1)}% a mais do que ganha.`,
+                            'danger',
+                            7000
+                        );
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            // ===== VERIFICAÇÕES PERIÓDICAS =====
+            function runBackgroundChecks() {
+                // Verificar contas vencendo
+                checkOverdueNotifications();
+
+                // Verificar saldo
+                checkLowBalance();
+
+                // Verificar gastos por categoria
+                checkCategorySpending();
+
+                // Verificar economia
+                checkSavings();
+            }
+
+            // ===== AGENDAR VERIFICAÇÕES =====
+            function scheduleBackgroundChecks() {
+                // Executar imediatamente
+                setTimeout(() => {
+                    runBackgroundChecks();
+                }, 1000);
+
+                // Executar a cada 30 minutos
+                setInterval(() => {
+                    runBackgroundChecks();
+                }, 30 * 60 * 1000);
+
+                // Executar a cada hora com verificação mais completa
+                setInterval(() => {
+                    // Verificar apenas notificações importantes
+                    checkOverdueNotifications();
+                    checkLowBalance();
+                }, 60 * 60 * 1000);
+
+                // Verificar ao mudar para a aba
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) {
+                        runBackgroundChecks();
+                    }
+                });
+
+                // Verificar ao carregar a página
+                window.addEventListener('load', () => {
+                    setTimeout(runBackgroundChecks, 2000);
+                });
+            }
+
+            // ===== TEMA =====
+            function loadTheme() {
+                const saved = localStorage.getItem(THEME_KEY);
+                if (saved) {
+                    currentTheme = saved;
+                } else {
+                    currentTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                applyTheme(currentTheme);
+            }
+
+            function applyTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                currentTheme = theme;
+                localStorage.setItem(THEME_KEY, theme);
+
+                const icon = document.querySelector('.theme-toggle i');
+                const text = document.querySelector('.theme-toggle span');
+                if (theme === 'dark') {
+                    icon.className = 'fas fa-sun';
+                    text.textContent = 'Claro';
+                } else {
+                    icon.className = 'fas fa-moon';
+                    text.textContent = 'Tema';
+                }
+            }
+
+            function toggleTheme() {
+                applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+                renderCharts();
+            }
+
+            // ===== LOAD / SAVE =====
+            function loadData() {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    try {
+                        transactions = JSON.parse(stored);
+                        if (!Array.isArray(transactions)) transactions = [];
+                    } catch (_) { transactions = []; }
+                } else {
+                    transactions = [
+                        { tipo: 'Entrada', categoria: 'Salário', descricao: 'Mensal', valor: 4200.00 },
+                        { tipo: 'Saída', categoria: 'Alimentação', descricao: 'Supermercado', valor: 478.90 },
+                        { tipo: 'Saída', categoria: 'Transporte', descricao: 'Uber', valor: 89.50 },
+                        { tipo: 'Saída', categoria: 'Moradia', descricao: 'Aluguel', valor: 1200.00 },
+                        { tipo: 'Rendimento', categoria: 'Investimentos', descricao: 'Dividendos', valor: 132.50 },
+                        { tipo: 'Saída', categoria: 'Saúde', descricao: 'Farmácia', valor: 156.30 },
+                        { tipo: 'Saída', categoria: 'Cartão', descricao: 'Fatura cartão', valor: 350.00 },
+                    ];
+                    saveData();
+                }
+
+                const agendaStored = localStorage.getItem(AGENDA_KEY);
+                if (agendaStored) {
+                    try {
+                        agendaItems = JSON.parse(agendaStored);
+                        if (!Array.isArray(agendaItems)) agendaItems = [];
+                    } catch (_) { agendaItems = []; }
+                } else {
+                    const hoje = new Date();
+                    const amanha = new Date(hoje);
+                    amanha.setDate(amanha.getDate() + 1);
+                    const semana = new Date(hoje);
+                    semana.setDate(semana.getDate() + 7);
+                    const passado = new Date(hoje);
+                    passado.setDate(passado.getDate() - 3);
+
+                    agendaItems = [
+                        { id: 1, descricao: 'Conta de luz', categoria: 'Moradia', valor: 189.50, vencimento: amanha
+                            .toISOString().split('T')[0], pago: false },
+                        { id: 2, descricao: 'Internet', categoria: 'Moradia', valor: 99.90, vencimento: semana.toISOString()
+                                .split('T')[0], pago: false },
+                        { id: 3, descricao: 'Plano de saúde', categoria: 'Saúde', valor: 450.00, vencimento: passado
+                            .toISOString().split('T')[0], pago: false },
+                        { id: 4, descricao: 'Cartão de crédito', categoria: 'Cartão', valor: 350.00, vencimento: passado
+                            .toISOString().split('T')[0], pago: true },
+                    ];
+                    saveAgenda();
+                }
+            }
+
+            function saveData() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+            }
+
+            function saveAgenda() {
+                localStorage.setItem(AGENDA_KEY, JSON.stringify(agendaItems));
+            }
+
+            function formatCurrency(v) {
+                return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            }
+
+            function getBadgeClass(tipo) {
+                if (tipo === 'Entrada') return 'entrada';
+                if (tipo === 'Saída') return 'saída';
+                if (tipo === 'Rendimento') return 'rendimento';
+                return '';
+            }
+
+            function getCategoryIcon(categoria) {
+                return categoryIcons[categoria] || '📌';
+            }
+
+            function getCategoryColor(categoria) {
+                return categoryColors[categoria] || '#95a5a6';
+            }
+
+            // ===== MÉTRICAS =====
+            function calculateMetrics() {
+                let totalEntradas = 0,
+                    totalSaidas = 0,
+                    totalRendimentos = 0;
+                const categorias = {};
+
+                transactions.forEach(t => {
+                    const val = t.valor || 0;
+                    if (t.tipo === 'Entrada') totalEntradas += val;
+                    else if (t.tipo === 'Saída') {
+                        totalSaidas += val;
+                        const cat = t.categoria || 'Outros';
+                        categorias[cat] = (categorias[cat] || 0) + val;
+                    } else if (t.tipo === 'Rendimento') totalRendimentos += val;
+                });
+
+                const saldo = totalEntradas + totalRendimentos - totalSaidas;
+                return { totalEntradas, totalSaidas, totalRendimentos, saldo, economia: saldo, categorias };
+            }
+
+            // ===== RENDER DASHBOARD =====
+            function renderDashboard() {
+                const metrics = calculateMetrics();
+                const saldoEl = document.getElementById('dashSaldo');
+                saldoEl.textContent = formatCurrency(metrics.saldo);
+                saldoEl.className = 'value ' +
+                    (metrics.saldo > 0 ? 'positive' : (metrics.saldo < 0 ? 'negative' : 'neutral'));
+
+                document.getElementById('dashEntradas').textContent = formatCurrency(metrics.totalEntradas);
+                document.getElementById('dashSaidas').textContent = formatCurrency(metrics.totalSaidas);
+                document.getElementById('dashRendimentos').textContent = formatCurrency(metrics.totalRendimentos);
+
+                const ecoEl = document.getElementById('dashEconomia');
+                const eco = metrics.economia;
+                ecoEl.innerHTML = `<i class="fas fa-piggy-bank"></i> Economia: ${formatCurrency(eco)}`;
+                ecoEl.style.color = eco >= 0 ? '#0f7b4b' : '#c62828';
+            }
+
+            // ===== RENDER CHARTS =====
+            function renderCharts() {
+                const metrics = calculateMetrics();
+                const ctx1 = document.getElementById('receitasDespesasChart').getContext('2d');
+                const ctx2 = document.getElementById('categoriasChart').getContext('2d');
+
+                const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim();
+
+                if (charts.receitasDespesas) charts.receitasDespesas.destroy();
+                charts.receitasDespesas = new Chart(ctx1, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Entradas', 'Saídas', 'Rendimentos'],
+                        datasets: [{
+                            label: 'Valores (R$)',
+                            data: [metrics.totalEntradas, metrics.totalSaidas, metrics.totalRendimentos],
+                            backgroundColor: ['#0f7b4b', '#c62828', '#a86800'],
+                            borderRadius: 8,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: v => 'R$ ' + v.toFixed(2),
+                                    color: textColor || '#6d7e95'
+                                },
+                                grid: {
+                                    color: textColor ? textColor + '22' : 'rgba(109,126,149,0.1)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: textColor || '#6d7e95'
+                                },
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+
+                const catEntries = Object.entries(metrics.categorias).sort((a, b) => b[1] - a[1]);
+                const labels = catEntries.map(e => e[0]);
+                const data = catEntries.map(e => e[1]);
+                const colors = labels.map(cat => getCategoryColor(cat) || '#95a5a6');
+
+                if (charts.categorias) charts.categorias.destroy();
+                charts.categorias = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels.length ? labels : ['Sem dados'],
+                        datasets: [{
+                            data: labels.length ? data : [1],
+                            backgroundColor: labels.length ? colors : ['#ddd'],
+                            borderWidth: 2,
+                            borderColor: getComputedStyle(document.documentElement).getPropertyValue('--bg-card')
+                                .trim() || '#ffffff',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 12,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle',
+                                    color: textColor || '#6d7e95'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // ===== RENDER AGENDA =====
+            function renderAgenda() {
+                const list = document.getElementById('agendaList');
+                const hoje = new Date();
+                hoje.setHours(0, 0, 0, 0);
+
+                let vencer = 0,
+                    vencidas = 0,
+                    pagas = 0;
+
+                if (agendaItems.length === 0) {
+                    list.innerHTML = `
+                        <div class="agenda-empty">
+                            <i class="fas fa-calendar-plus"></i>
+                            Nenhuma conta agendada.<br />
+                            <span style="font-size:0.9rem;">Adicione suas contas acima.</span>
+                        </div>
+                    `;
+                    document.getElementById('agendaVencer').textContent = '0';
+                    document.getElementById('agendaVencidas').textContent = '0';
+                    document.getElementById('agendaPagas').textContent = '0';
+                    return;
+                }
+
+                let html = '';
+                const sorted = [...agendaItems].sort((a, b) => new Date(a.vencimento) - new Date(b.vencimento));
+
+                sorted.forEach(item => {
+                    const dataVenc = new Date(item.vencimento);
+                    dataVenc.setHours(0, 0, 0, 0);
+                    const diff = Math.ceil((dataVenc - hoje) / (1000 * 60 * 60 * 24));
+
+                    let statusClass = 'vencer';
+                    let statusIcon = '<i class="fas fa-clock" style="color:#e67e22;"></i>';
+                    let statusText = `Vence em ${diff} dias`;
+
+                    if (item.pago) {
+                        statusClass = 'pagas';
+                        statusIcon = '<i class="fas fa-check-circle" style="color:#0f7b4b;"></i>';
+                        statusText = 'Pago ✅';
+                        pagas++;
+                    } else if (diff < 0) {
+                        statusClass = 'vencidas';
+                        statusIcon = '<i class="fas fa-exclamation-circle" style="color:#c62828;"></i>';
+                        statusText = `Vencida há ${Math.abs(diff)} dias`;
+                        vencidas++;
+                    } else if (diff === 0) {
+                        statusText = 'Vence hoje! 🔔';
+                        vencer++;
+                    } else if (diff <= 3) {
+                        statusText = `Vence em ${diff} dias ⚠️`;
+                        vencer++;
+                    } else {
+                        statusText = `Vence em ${diff} dias`;
+                        vencer++;
+                    }
+
+                    const icon = getCategoryIcon(item.categoria);
+                    const color = getCategoryColor(item.categoria);
+
+                    html += `
+                        <div class="agenda-item ${statusClass}">
+                            <div class="agenda-item-info">
+                                <span class="status-icon">${statusIcon}</span>
+                                <span class="agenda-desc">${item.descricao}</span>
+                                <span class="agenda-cat" style="background:${color}22; color:${color};">${icon} ${item.categoria}</span>
+                                <span class="agenda-date"><i class="fas fa-calendar-alt"></i> ${new Date(item.vencimento).toLocaleDateString('pt-BR')}</span>
+                                <span class="agenda-valor">${formatCurrency(item.valor)}</span>
+                                <span style="font-size:0.75rem; color:var(--text-muted);">${statusText}</span>
+                            </div>
+                            <div class="agenda-item-actions">
+                                ${!item.pago ? `<button class="pay-btn" onclick="pagarAgenda(${item.id})" title="Marcar como pago"><i class="fas fa-check"></i></button>` : ''}
+                                <button class="delete-btn" onclick="deleteAgenda(${item.id})" title="Excluir"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                list.innerHTML = html;
+                document.getElementById('agendaVencer').textContent = vencer;
+                document.getElementById('agendaVencidas').textContent = vencidas;
+                document.getElementById('agendaPagas').textContent = pagas;
+            }
+
+            // ===== RENDER TABELA =====
+            function renderTable() {
+                const tbody = document.getElementById('tableBody');
+                const emptyMsg = document.getElementById('emptyMessage');
+
+                let filtered = transactions;
+                if (currentFilter !== 'todos') {
+                    filtered = transactions.filter(t => t.tipo === currentFilter);
+                }
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = '';
+                    emptyMsg.style.display = 'block';
+                    return;
+                }
+                emptyMsg.style.display = 'none';
+
+                let html = '';
+                const reversed = [...filtered].reverse();
+                reversed.forEach((t) => {
+                    const originalIndex = transactions.indexOf(t);
+                    const tipo = t.tipo || 'Outro';
+                    const cat = t.categoria || '—';
+                    const desc = t.descricao || '—';
+                    const valor = t.valor || 0;
+                    const icon = getCategoryIcon(cat);
+                    const color = getCategoryColor(cat);
+
+                    html += `
+                        <tr data-index="${originalIndex}">
+                            <td><span class="badge-type ${getBadgeClass(tipo)}">${tipo}</span></td>
+                            <td>
+                                <span class="cat-badge" style="background:${color}22; color:${color};">
+                                    <i class="fas fa-circle" style="color:${color}; font-size:0.5rem;"></i>
+                                    ${icon} ${cat}
+                                </span>
+                            </td>
+                            <td>${desc}</td>
+                            <td class="value-cell">${formatCurrency(valor)}</td>
+                            <td class="action-cell">
+                                <button class="action-btn edit-btn" onclick="editTransaction(${originalIndex})" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn delete-btn" onclick="deleteTransaction(${originalIndex})" title="Excluir">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+            }
+
+            // ===== RENDER COMPLETO =====
+            function renderAll() {
+                renderDashboard();
+                renderCharts();
+                renderAgenda();
+                renderTable();
+            }
+
+            // ===== AGENDA: ADICIONAR =====
+            function addAgenda(e) {
+                e.preventDefault();
+                const desc = document.getElementById('agendaDesc').value.trim();
+                const categoria = document.getElementById('agendaCategoria').value;
+                const valorRaw = document.getElementById('agendaValor').value.trim();
+                const vencimento = document.getElementById('agendaData').value;
+
+                if (!desc) {
+                    showNotification('⚠️ Erro', 'Informe a descrição da conta.', 'warning', 4000);
+                    return;
+                }
+                if (!valorRaw) {
+                    showNotification('⚠️ Erro', 'Informe o valor da conta.', 'warning', 4000);
+                    return;
+                }
+                const valor = parseFloat(valorRaw.replace(',', '.'));
+                if (isNaN(valor) || valor <= 0) {
+                    showNotification('⚠️ Erro', 'Valor inválido. Use um número maior que zero.', 'warning', 4000);
+                    return;
+                }
+                if (!vencimento) {
+                    showNotification('⚠️ Erro', 'Informe a data de vencimento.', 'warning', 4000);
+                    return;
+                }
+
+                const id = Date.now();
+                agendaItems.push({ id, descricao: desc, categoria, valor, vencimento, pago: false });
+                saveAgenda();
+                renderAll();
+
+                showNotification(
+                    '✅ Conta adicionada',
+                    `${desc} - ${formatCurrency(valor)} agendada para ${new Date(vencimento).toLocaleDateString('pt-BR')}`,
+                    'success',
+                    4000
+                );
+
+                document.getElementById('agendaDesc').value = '';
+                document.getElementById('agendaValor').value = '';
+                document.getElementById('agendaData').value = '';
+                document.getElementById('agendaDesc').focus();
+            }
+
+            // ===== AGENDA: PAGAR =====
+            window.pagarAgenda = function(id) {
+                const item = agendaItems.find(i => i.id === id);
+                if (item) {
+                    item.pago = true;
+                    saveAgenda();
+                    renderAll();
+
+                    transactions.push({
+                        tipo: 'Saída',
+                        categoria: item.categoria,
+                        descricao: `📌 ${item.descricao} (pago)`,
+                        valor: item.valor
+                    });
+                    saveData();
+                    renderAll();
+
+                    showNotification(
+                        '✅ Conta paga!',
+                        `${item.descricao} - ${formatCurrency(item.valor)} foi registrada como paga.`,
+                        'success',
+                        4000
+                    );
+                }
+            };
+
+            // ===== AGENDA: EXCLUIR =====
+            window.deleteAgenda = function(id) {
+                if (!confirm('Excluir esta conta?')) return;
+                const item = agendaItems.find(i => i.id === id);
+                agendaItems = agendaItems.filter(i => i.id !== id);
+                saveAgenda();
+                renderAll();
+
+                if (item) {
+                    showNotification(
+                        '🗑️ Conta removida',
+                        `${item.descricao} foi removida da agenda.`,
+                        'info',
+                        3000
+                    );
+                }
+            };
+
+            // ===== TRANSAÇÕES: ADICIONAR =====
+            function addTransaction(e) {
+                e.preventDefault();
+                const tipo = document.getElementById('tipoSelect').value;
+                let categoria = document.getElementById('categoriaSelect').value;
+
+                if (categoria === 'Personalizado') {
+                    categoria = document.getElementById('customCategoriaInput').value.trim() || 'Personalizado';
+                }
+
+                const descricao = document.getElementById('descricaoInput').value.trim() || 'Sem descrição';
+                const valorRaw = document.getElementById('valorInput').value.trim();
+
+                if (!valorRaw) {
+                    showNotification('⚠️ Erro', 'Informe o valor da transação.', 'warning', 4000);
+                    return;
+                }
+                const valor = parseFloat(valorRaw.replace(',', '.'));
+                if (isNaN(valor) || valor <= 0) {
+                    showNotification('⚠️ Erro', 'Valor inválido. Use um número maior que zero.', 'warning', 4000);
+                    return;
+                }
+
+                transactions.push({ tipo, categoria, descricao, valor });
+                saveData();
+                renderAll();
+
+                const emoji = tipo === 'Entrada' ? '💰' : tipo === 'Saída' ? '💸' : '📈';
+                showNotification(
+                    `${emoji} ${tipo} registrada`,
+                    `${descricao} - ${formatCurrency(valor)}`,
+                    tipo === 'Entrada' ? 'success' : tipo === 'Saída' ? 'warning' : 'info',
+                    3000
+                );
+
+                document.getElementById('descricaoInput').value = '';
+                document.getElementById('valorInput').value = '';
+                document.getElementById('customCategoriaInput').value = '';
+                document.getElementById('descricaoInput').focus();
+            }
+
+            // ===== TRANSAÇÕES: EDITAR =====
+            window.editTransaction = function(index) {
+                const t = transactions[index];
+                if (!t) return;
+                document.getElementById('editIndex').value = index;
+                document.getElementById('editTipo').value = t.tipo || 'Entrada';
+                document.getElementById('editCategoria').value = t.categoria || '';
+                document.getElementById('editDescricao').value = t.descricao || '';
+                document.getElementById('editValor').value = t.valor || '';
+                document.getElementById('editModal').classList.add('active');
+            };
+
+            function saveEdit(e) {
+                e.preventDefault();
+                const index = parseInt(document.getElementById('editIndex').value);
+                if (isNaN(index) || index < 0 || index >= transactions.length) {
+                    showNotification('⚠️ Erro', 'Transação não encontrada.', 'danger', 3000);
+                    return;
+                }
+                const tipo = document.getElementById('editTipo').value;
+                const categoria = document.getElementById('editCategoria').value.trim() || 'Geral';
+                const descricao = document.getElementById('editDescricao').value.trim() || 'Sem descrição';
+                const valorRaw = document.getElementById('editValor').value.trim();
+                if (!valorRaw) {
+                    showNotification('⚠️ Erro', 'Informe o valor.', 'warning', 3000);
+                    return;
+                }
+                const valor = parseFloat(valorRaw.replace(',', '.'));
+                if (isNaN(valor) || valor <= 0) {
+                    showNotification('⚠️ Erro', 'Valor inválido.', 'warning', 3000);
+                    return;
+                }
+
+                transactions[index] = { tipo, categoria, descricao, valor };
+                saveData();
+                renderAll();
+                closeModal();
+
+                showNotification(
+                    '✅ Transação atualizada',
+                    `${descricao} - ${formatCurrency(valor)}`,
+                    'success',
+                    3000
+                );
+            }
+
+            // ===== TRANSAÇÕES: EXCLUIR =====
+            window.deleteTransaction = function(index) {
+                if (!confirm('Excluir esta transação?')) return;
+                const t = transactions[index];
+                transactions.splice(index, 1);
+                saveData();
+                renderAll();
+
+                if (t) {
+                    showNotification(
+                        '🗑️ Transação removida',
+                        `${t.descricao} - ${formatCurrency(t.valor)} foi excluída.`,
+                        'info',
+                        3000
+                    );
+                }
+            };
+
+            // ===== FILTROS =====
+            function setupFilters() {
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        currentFilter = this.dataset.filter;
+                        renderTable();
+                    });
+                });
+            }
+
+            // ===== CATEGORIA PERSONALIZADA =====
+            function setupCategoryCustom() {
+                const select = document.getElementById('categoriaSelect');
+                const customGroup = document.getElementById('customCategoriaGroup');
+                const iconSpan = document.getElementById('categoriaIcon');
+
+                select.addEventListener('change', function() {
+                    if (this.value === 'Personalizado') {
+                        customGroup.style.display = 'block';
+                        iconSpan.textContent = '✏️';
+                    } else {
+                        customGroup.style.display = 'none';
+                        iconSpan.textContent = categoryIcons[this.value] || '📌';
+                    }
+                });
+                iconSpan.textContent = categoryIcons[select.value] || '📌';
+            }
+
+            // ===== MODAL =====
+            function closeModal() {
+                document.getElementById('editModal').classList.remove('active');
+            }
+
+            function closeModalOutside(e) {
+                if (e.target === document.getElementById('editModal')) closeModal();
+            }
+
+            // ===== RESET =====
+            function resetData() {
+                if (transactions.length === 0 && agendaItems.length === 0) {
+                    showNotification('ℹ️ Sem dados', 'Já não há dados para limpar.', 'info', 3000);
+                    return;
+                }
+                if (!confirm('APAGAR TODOS os dados (transações e agenda)?')) return;
+                transactions = [];
+                agendaItems = [];
+                saveData();
+                saveAgenda();
+                renderAll();
+
+                showNotification(
+                    '🗑️ Dados limpos',
+                    'Todos os dados foram removidos com sucesso.',
+                    'warning',
+                    4000
+                );
+            }
+
+            // ===== DATA ATUAL =====
+            function setDefaultDate() {
+                const hoje = new Date();
+                const dataStr = hoje.toISOString().split('T')[0];
+                document.getElementById('agendaData').value = dataStr;
+            }
+
+            // ===== INIT =====
+            function init() {
+                // Solicitar permissão de notificação
+                requestNotificationPermission();
+
+                loadTheme();
+                loadData();
+                renderAll();
+                setupFilters();
+                setupCategoryCustom();
+                setDefaultDate();
+
+                // Agendar verificações em segundo plano
+                scheduleBackgroundChecks();
+
+                document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+                document.getElementById('transactionForm').addEventListener('submit', addTransaction);
+                document.getElementById('agendaForm').addEventListener('submit', addAgenda);
+                document.getElementById('resetBtn').addEventListener('click', resetData);
+                document.getElementById('editForm').addEventListener('submit', saveEdit);
+                document.getElementById('closeModal').addEventListener('click', closeModal);
+                document.getElementById('cancelEdit').addEventListener('click', closeModal);
+                document.getElementById('editModal').addEventListener('click', closeModalOutside);
+                document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+                // Observar mudanças de tema para atualizar gráficos
+                const observer = new MutationObserver(() => {
+                    renderCharts();
+                });
+                observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+                // Notificação inicial
+                setTimeout(() => {
+                    showNotification(
+                        '👋 Bem-vindo!',
+                        'Gestor Financeiro v5.1 está pronto. Acompanhe suas finanças com inteligência.',
+                        'info',
+                        5000
+                    );
+                }, 1500);
+            }
+
+            window.editTransaction = editTransaction;
+            window.deleteTransaction = deleteTransaction;
+            window.pagarAgenda = pagarAgenda;
+            window.deleteAgenda = deleteAgenda;
+            window.showNotification = showNotification;
+
+            init();
+        })();
+    </script>
+</body>
+</html>
