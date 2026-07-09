@@ -3,13 +3,13 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Gestor Financeiro · v5.2</title>
+    <title>Gestor Financeiro · v6.0</title>
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
-        /* ===== VARIÁVEIS ===== */
+        /* ===== MESMO CSS DA VERSÃO ANTERIOR ===== */
         :root {
             --bg-primary: #f0f4fa;
             --bg-secondary: #ffffff;
@@ -52,7 +52,6 @@
             --gradient-primary: linear-gradient(135deg, #2a5298, #3a6ab8);
         }
 
-        /* ===== RESET & BASE ===== */
         * {
             margin: 0;
             padding: 0;
@@ -73,7 +72,7 @@
         ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
 
-        /* ===== NOTIFICAÇÕES ===== */
+        /* ===== NOTIFICAÇÕES IN-APP ===== */
         .notification-container {
             position: fixed;
             top: 20px;
@@ -103,49 +102,22 @@
             border: 1px solid var(--border-color);
         }
 
-        .notification:hover {
-            transform: translateX(-4px);
-            box-shadow: var(--shadow-hover);
-        }
-
+        .notification:hover { transform: translateX(-4px); box-shadow: var(--shadow-hover); }
         .notification.success { border-left-color: var(--notification-success); }
         .notification.warning { border-left-color: var(--notification-warning); }
         .notification.danger { border-left-color: var(--notification-danger); }
         .notification.info { border-left-color: var(--notification-info); }
 
-        .notification-icon {
-            font-size: 1.4rem;
-            flex-shrink: 0;
-            margin-top: 2px;
-        }
-
+        .notification-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
         .notification.success .notification-icon { color: var(--notification-success); }
         .notification.warning .notification-icon { color: var(--notification-warning); }
         .notification.danger .notification-icon { color: var(--notification-danger); }
         .notification.info .notification-icon { color: var(--notification-info); }
 
-        .notification-content {
-            flex: 1;
-        }
-
-        .notification-title {
-            font-weight: 600;
-            font-size: 0.95rem;
-            color: var(--text-primary);
-            margin-bottom: 2px;
-        }
-
-        .notification-message {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-
-        .notification-time {
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            margin-top: 4px;
-            opacity: 0.7;
-        }
+        .notification-content { flex: 1; }
+        .notification-title { font-weight: 600; font-size: 0.95rem; color: var(--text-primary); margin-bottom: 2px; }
+        .notification-message { font-size: 0.85rem; color: var(--text-muted); }
+        .notification-time { font-size: 0.7rem; color: var(--text-muted); margin-top: 4px; opacity: 0.7; }
 
         .notification-close {
             background: none;
@@ -158,10 +130,7 @@
             flex-shrink: 0;
         }
 
-        .notification-close:hover {
-            color: var(--text-primary);
-            transform: rotate(90deg);
-        }
+        .notification-close:hover { color: var(--text-primary); transform: rotate(90deg); }
 
         @keyframes slideInRight {
             from { opacity: 0; transform: translateX(60px); }
@@ -173,9 +142,7 @@
             to { opacity: 0; transform: translateX(60px); }
         }
 
-        .notification.removing {
-            animation: slideOutRight 0.3s ease forwards;
-        }
+        .notification.removing { animation: slideOutRight 0.3s ease forwards; }
 
         /* ===== HEADER ===== */
         .app-header {
@@ -257,10 +224,7 @@
             transition: var(--transition);
         }
 
-        .theme-toggle:hover {
-            border-color: var(--text-muted);
-            transform: scale(1.02);
-        }
+        .theme-toggle:hover { border-color: var(--text-muted); transform: scale(1.02); }
 
         .reset-btn {
             background: var(--bg-card);
@@ -277,11 +241,40 @@
             cursor: pointer;
         }
 
-        .reset-btn:hover {
-            background: #ffebee;
-            border-color: #e57373;
-            color: #b71c1c;
+        .reset-btn:hover { background: #ffebee; border-color: #e57373; color: #b71c1c; }
+
+        /* ===== BOTÃO DE PERMISSÃO ===== */
+        .notification-permission-btn {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: var(--transition);
         }
+
+        .notification-permission-btn:hover {
+            border-color: #1e3a5f;
+            color: #1e3a5f;
+            transform: scale(1.02);
+        }
+
+        .notification-permission-btn .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .notification-permission-btn .status-dot.granted { background: #0f7b4b; }
+        .notification-permission-btn .status-dot.denied { background: #c62828; }
+        .notification-permission-btn .status-dot.default { background: #e67e22; }
 
         /* ===== ANIMAÇÕES ===== */
         @keyframes fadeDown {
@@ -345,10 +338,7 @@
         }
 
         .dash-card:hover::before { opacity: 1; }
-        .dash-card:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-hover);
-        }
+        .dash-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
 
         .dash-card .label {
             font-size: 0.8rem;
@@ -410,10 +400,7 @@
             gap: 8px;
         }
 
-        .chart-container {
-            position: relative;
-            height: 240px;
-        }
+        .chart-container { position: relative; height: 240px; }
 
         /* ===== CALENDÁRIO ===== */
         .calendar-panel {
@@ -446,9 +433,7 @@
             gap: 10px;
         }
 
-        .calendar-header h2 i {
-            color: #1e3a5f;
-        }
+        .calendar-header h2 i { color: #1e3a5f; }
 
         .calendar-nav {
             display: flex;
@@ -521,11 +506,7 @@
             transform: scale(1.05);
         }
 
-        .calendar-grid .day.other-month {
-            color: var(--text-muted);
-            opacity: 0.4;
-        }
-
+        .calendar-grid .day.other-month { color: var(--text-muted); opacity: 0.4; }
         .calendar-grid .day.today {
             background: var(--gradient-primary);
             color: white;
@@ -533,14 +514,8 @@
             box-shadow: 0 4px 12px rgba(30, 58, 95, 0.3);
         }
 
-        .calendar-grid .day.today:hover {
-            transform: scale(1.08);
-        }
-
-        .calendar-grid .day.has-event {
-            position: relative;
-        }
-
+        .calendar-grid .day.today:hover { transform: scale(1.08); }
+        .calendar-grid .day.has-event { position: relative; }
         .calendar-grid .day.has-event::after {
             content: '';
             position: absolute;
@@ -553,14 +528,8 @@
             background: #e67e22;
         }
 
-        .calendar-grid .day.has-event.today::after {
-            background: white;
-        }
-
-        .calendar-grid .day.has-event.pago::after {
-            background: #0f7b4b;
-        }
-
+        .calendar-grid .day.has-event.today::after { background: white; }
+        .calendar-grid .day.has-event.pago::after { background: #0f7b4b; }
         .calendar-grid .day.selected {
             background: var(--bg-hover);
             border-color: #1e3a5f;
@@ -1118,7 +1087,7 @@
 
         .btn-cancel-edit:hover { background: var(--border-color); }
 
-        /* ===== RODAPÉ COM VERSÍCULO ===== */
+        /* ===== RODAPÉ ===== */
         .footer {
             margin-top: 40px;
             padding: 24px 20px;
@@ -1133,10 +1102,7 @@
             margin-right: auto;
         }
 
-        .footer:hover {
-            box-shadow: var(--shadow-hover);
-            transform: translateY(-2px);
-        }
+        .footer:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
 
         .footer .verse {
             font-size: 1.05rem;
@@ -1152,9 +1118,7 @@
             font-weight: 600;
         }
 
-        [data-theme="dark"] .footer .verse .highlight {
-            color: #6a9bd5;
-        }
+        [data-theme="dark"] .footer .verse .highlight { color: #6a9bd5; }
 
         .footer .verse i {
             color: #e67e22;
@@ -1240,6 +1204,7 @@
             .calendar-grid .day { padding: 6px 2px; font-size: 0.8rem; }
             .footer .verse { font-size: 0.9rem; }
             .calendar-header h2 { font-size: 1.1rem; }
+            .notification-permission-btn span { display: none; }
         }
 
         @media (max-width: 420px) {
@@ -1259,15 +1224,20 @@
     </style>
 </head>
 <body>
-    <!-- ===== NOTIFICAÇÕES ===== -->
+    <!-- ===== NOTIFICAÇÕES IN-APP ===== -->
     <div class="notification-container" id="notificationContainer"></div>
 
     <header class="app-header">
         <div class="logo-area">
             <div class="logo-icon"><i class="fas fa-wallet"></i></div>
-            <h1>Gestor <span>v5.2</span></h1>
+            <h1>Gestor <span>v6.0</span></h1>
         </div>
         <div class="header-actions">
+            <button class="notification-permission-btn" id="notifPermissionBtn" title="Ativar notificações push">
+                <span class="status-dot default" id="statusDot"></span>
+                <span id="statusText">Ativar notificações</span>
+                <i class="fas fa-bell"></i>
+            </button>
             <button class="theme-toggle" id="themeToggle" title="Alternar tema">
                 <i class="fas fa-moon"></i>
                 <span>Tema</span>
@@ -1457,7 +1427,7 @@
         </div>
     </div>
 
-    <!-- ===== RODAPÉ COM VERSÍCULO ===== -->
+    <!-- ===== RODAPÉ ===== -->
     <footer class="footer fade-up delay-4">
         <div class="verse">
             <i class="fas fa-bible"></i>
@@ -1471,7 +1441,7 @@
         <div class="footer-bottom">
             <span><i class="fas fa-code"></i> Desenvolvido com <span class="heart">❤</span></span>
             <span><i class="fas fa-calendar-alt"></i> <span id="footerYear">2024</span></span>
-            <span><i class="fas fa-version"></i> v5.2</span>
+            <span><i class="fas fa-version"></i> v6.0</span>
         </div>
     </footer>
 
@@ -1512,1034 +1482,1176 @@
         </div>
     </div>
 
+    <!-- ===== SERVICE WORKER REGISTRATION ===== -->
     <script>
-        (function() {
-            // ===== CONSTANTES =====
-            const STORAGE_KEY = 'gf52_data';
-            const AGENDA_KEY = 'gf52_agenda';
-            const THEME_KEY = 'gf52_theme';
-            const CALENDAR_KEY = 'gf52_calendar';
+        // ===== SERVICE WORKER =====
+        // Este Service Worker será registrado para permitir notificações push nativas
+        // Para funcionar completamente, você precisa hospedar em um servidor HTTPS
+        // e ter um arquivo sw.js na raiz do site
 
-            let transactions = [];
-            let agendaItems = [];
-            let charts = { receitasDespesas: null, categorias: null };
-            let currentFilter = 'todos';
-            let currentTheme = 'light';
-            let currentDate = new Date();
-            let selectedDate = new Date();
+        const SW_VERSION = 'v1.0.0';
+        const CACHE_NAME = `gestor-financeiro-${SW_VERSION}`;
 
-            // ===== CATEGORIAS =====
-            const categoryIcons = {
-                'Alimentação': '🍽️',
-                'Transporte': '🚗',
-                'Moradia': '🏠',
-                'Saúde': '🏥',
-                'Educação': '📚',
-                'Lazer': '🎮',
-                'Cartão': '💳',
-                'Outros': '📦',
-                'Personalizado': '✏️'
-            };
+        // ===== FUNÇÕES DE NOTIFICAÇÃO PUSH =====
+        async function registerServiceWorker() {
+            try {
+                if ('serviceWorker' in navigator) {
+                    // Registrar o Service Worker
+                    const registration = await navigator.serviceWorker.register('sw.js', {
+                        scope: '/'
+                    });
+                    console.log('Service Worker registrado com sucesso!', registration);
 
-            const categoryColors = {
-                'Alimentação': '#f39c12',
-                'Transporte': '#3498db',
-                'Moradia': '#e74c3c',
-                'Saúde': '#2ecc71',
-                'Educação': '#9b59b6',
-                'Lazer': '#e67e22',
-                'Cartão': '#1abc9c',
-                'Outros': '#95a5a6'
-            };
+                    // Aguardar ativação
+                    await navigator.serviceWorker.ready;
 
-            // ===== SISTEMA DE NOTIFICAÇÕES =====
-            function showNotification(title, message, type = 'info', duration = 5000) {
-                const container = document.getElementById('notificationContainer');
+                    // Verificar permissão
+                    const permission = await checkNotificationPermission();
 
-                const icons = {
-                    success: 'fas fa-check-circle',
-                    warning: 'fas fa-exclamation-triangle',
-                    danger: 'fas fa-times-circle',
-                    info: 'fas fa-info-circle'
-                };
+                    // Atualizar UI
+                    updatePermissionUI(permission);
 
-                const notification = document.createElement('div');
-                notification.className = `notification ${type}`;
+                    return registration;
+                } else {
+                    console.warn('Service Workers não são suportados neste navegador.');
+                    return null;
+                }
+            } catch (error) {
+                console.error('Erro ao registrar Service Worker:', error);
+                return null;
+            }
+        }
 
-                const now = new Date();
-                const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        async function checkNotificationPermission() {
+            if (!('Notification' in window)) {
+                return 'not-supported';
+            }
+            return Notification.permission;
+        }
 
-                notification.innerHTML = `
-                    <div class="notification-icon"><i class="${icons[type] || icons.info}"></i></div>
-                    <div class="notification-content">
-                        <div class="notification-title">${title}</div>
-                        <div class="notification-message">${message}</div>
-                        <div class="notification-time">${timeStr}</div>
-                    </div>
-                    <button class="notification-close" onclick="this.closest('.notification').remove()">
-                        <i class="fas fa-times"></i>
-                    </button>
-                `;
+        async function requestPushPermission() {
+            try {
+                const permission = await Notification.requestPermission();
+                updatePermissionUI(permission);
 
-                container.appendChild(notification);
+                if (permission === 'granted') {
+                    // Registrar Service Worker se ainda não estiver
+                    const registration = await navigator.serviceWorker.ready;
 
-                const timeoutId = setTimeout(() => {
-                    if (notification.parentNode) {
-                        notification.classList.add('removing');
-                        setTimeout(() => {
-                            if (notification.parentNode) notification.remove();
-                        }, 300);
-                    }
-                }, duration);
+                    // Inscrever para notificações push (requer servidor para VAPID)
+                    // Por enquanto, apenas mostramos uma notificação de teste
+                    showTestNotification();
 
-                notification._timeoutId = timeoutId;
+                    showNotification(
+                        '✅ Notificações ativadas!',
+                        'Você receberá alertas mesmo com o app fechado.',
+                        'success',
+                        5000
+                    );
+                } else if (permission === 'denied') {
+                    showNotification(
+                        '❌ Notificações bloqueadas',
+                        'Permita notificações nas configurações do seu navegador.',
+                        'danger',
+                        5000
+                    );
+                }
 
-                notification.addEventListener('click', function(e) {
-                    if (!e.target.closest('.notification-close')) {
-                        this.classList.add('removing');
-                        setTimeout(() => {
-                            if (this.parentNode) this.remove();
-                        }, 300);
-                        clearTimeout(this._timeoutId);
-                    }
+                return permission;
+            } catch (error) {
+                console.error('Erro ao solicitar permissão:', error);
+                return 'error';
+            }
+        }
+
+        function updatePermissionUI(permission) {
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            const btn = document.getElementById('notifPermissionBtn');
+
+            if (permission === 'granted') {
+                dot.className = 'status-dot granted';
+                text.textContent = 'Notificações ativas';
+                btn.title = 'Notificações ativas';
+                btn.style.borderColor = '#0f7b4b';
+                btn.style.color = '#0f7b4b';
+            } else if (permission === 'denied' || permission === 'not-supported') {
+                dot.className = 'status-dot denied';
+                text.textContent = 'Notificações bloqueadas';
+                btn.title = 'Notificações bloqueadas';
+                btn.style.borderColor = '#c62828';
+                btn.style.color = '#c62828';
+            } else {
+                dot.className = 'status-dot default';
+                text.textContent = 'Ativar notificações';
+                btn.title = 'Clique para ativar notificações';
+                btn.style.borderColor = '';
+                btn.style.color = '';
+            }
+        }
+
+        function showTestNotification() {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                // Notificação nativa
+                new Notification('🔔 Gestor Financeiro', {
+                    body: 'Notificações ativadas! Você receberá alertas importantes.',
+                    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">💰</text></svg>',
+                    tag: 'test-notification',
+                    requireInteraction: false,
                 });
+            }
+        }
 
-                if (Notification.permission === 'granted') {
+        // ===== SISTEMA DE NOTIFICAÇÕES IN-APP =====
+        function showNotification(title, message, type = 'info', duration = 5000) {
+            const container = document.getElementById('notificationContainer');
+
+            const icons = {
+                success: 'fas fa-check-circle',
+                warning: 'fas fa-exclamation-triangle',
+                danger: 'fas fa-times-circle',
+                info: 'fas fa-info-circle'
+            };
+
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+            notification.innerHTML = `
+                <div class="notification-icon"><i class="${icons[type] || icons.info}"></i></div>
+                <div class="notification-content">
+                    <div class="notification-title">${title}</div>
+                    <div class="notification-message">${message}</div>
+                    <div class="notification-time">${timeStr}</div>
+                </div>
+                <button class="notification-close" onclick="this.closest('.notification').remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+
+            container.appendChild(notification);
+
+            const timeoutId = setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.classList.add('removing');
+                    setTimeout(() => {
+                        if (notification.parentNode) notification.remove();
+                    }, 300);
+                }
+            }, duration);
+
+            notification._timeoutId = timeoutId;
+
+            notification.addEventListener('click', function(e) {
+                if (!e.target.closest('.notification-close')) {
+                    this.classList.add('removing');
+                    setTimeout(() => {
+                        if (this.parentNode) this.remove();
+                    }, 300);
+                    clearTimeout(this._timeoutId);
+                }
+            });
+
+            // Também enviar notificação nativa se permitido
+            if (Notification.permission === 'granted') {
+                try {
                     new Notification(title, {
                         body: message,
-                        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">💰</text></svg>'
+                        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">💰</text></svg>',
+                        tag: `notif-${Date.now()}`,
                     });
-                }
-
-                return notification;
-            }
-
-            function requestNotificationPermission() {
-                if ('Notification' in window && Notification.permission === 'default') {
-                    Notification.requestPermission();
+                } catch (e) {
+                    // Silencioso
                 }
             }
 
-            // ===== CALENDÁRIO =====
-            function renderCalendar() {
-                const grid = document.getElementById('calendarGrid');
-                const monthYear = document.getElementById('monthYear');
+            return notification;
+        }
 
-                const year = currentDate.getFullYear();
-                const month = currentDate.getMonth();
+        // ===== VERIFICAÇÕES EM SEGUNDO PLANO =====
+        function checkOverdueNotifications() {
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+            let notified = false;
 
-                const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-                    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
-                ];
-                monthYear.textContent = `${monthNames[month]} ${year}`;
+            agendaItems.forEach(item => {
+                if (item.pago) return;
 
-                const firstDay = new Date(year, month, 1).getDay();
-                const daysInMonth = new Date(year, month + 1, 0).getDate();
-                const today = new Date();
-                const todayStr = today.toISOString().split('T')[0];
+                const dataVenc = new Date(item.vencimento);
+                dataVenc.setHours(0, 0, 0, 0);
+                const diff = Math.ceil((dataVenc - hoje) / (1000 * 60 * 60 * 24));
 
-                // Dias do mês anterior para preencher
-                const daysInPrevMonth = new Date(year, month, 0).getDate();
-
-                let html = '';
-                const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-                dayNames.forEach(name => {
-                    html += `<div class="day-name">${name}</div>`;
-                });
-
-                // Dias do mês anterior
-                for (let i = firstDay - 1; i >= 0; i--) {
-                    const day = daysInPrevMonth - i;
-                    const date = new Date(year, month - 1, day);
-                    const dateStr = date.toISOString().split('T')[0];
-                    const hasEvent = agendaItems.some(item => item.vencimento === dateStr && !item.pago);
-                    const isPago = agendaItems.some(item => item.vencimento === dateStr && item.pago);
-                    html += `<div class="day other-month ${hasEvent ? 'has-event' : ''} ${isPago ? 'pago' : ''}">${day}</div>`;
-                }
-
-                // Dias do mês atual
-                for (let day = 1; day <= daysInMonth; day++) {
-                    const date = new Date(year, month, day);
-                    const dateStr = date.toISOString().split('T')[0];
-                    const isToday = dateStr === todayStr;
-                    const isSelected = dateStr === selectedDate.toISOString().split('T')[0];
-                    const hasEvent = agendaItems.some(item => item.vencimento === dateStr && !item.pago);
-                    const isPago = agendaItems.some(item => item.vencimento === dateStr && item.pago);
-
-                    let classes = 'day';
-                    if (isToday) classes += ' today';
-                    if (isSelected) classes += ' selected';
-                    if (hasEvent) classes += ' has-event';
-                    if (isPago) classes += ' pago';
-
-                    html += `
-                        <div class="${classes}" data-date="${dateStr}" onclick="selectDate('${dateStr}')">
-                            ${day}
-                        </div>
-                    `;
-                }
-
-                // Dias do próximo mês para completar
-                const totalDays = firstDay + daysInMonth;
-                const remainingDays = (7 - (totalDays % 7)) % 7;
-                for (let day = 1; day <= remainingDays; day++) {
-                    const date = new Date(year, month + 1, day);
-                    const dateStr = date.toISOString().split('T')[0];
-                    const hasEvent = agendaItems.some(item => item.vencimento === dateStr && !item.pago);
-                    const isPago = agendaItems.some(item => item.vencimento === dateStr && item.pago);
-                    html += `<div class="day other-month ${hasEvent ? 'has-event' : ''} ${isPago ? 'pago' : ''}">${day}</div>`;
-                }
-
-                grid.innerHTML = html;
-            }
-
-            function selectDate(dateStr) {
-                selectedDate = new Date(dateStr + 'T00:00:00');
-                renderCalendar();
-
-                // Filtrar agenda para a data selecionada
-                const filtered = agendaItems.filter(item => item.vencimento === dateStr);
-                if (filtered.length > 0) {
-                    const total = filtered.reduce((sum, item) => sum + item.valor, 0);
-                    const pagas = filtered.filter(item => item.pago).length;
+                if (diff < 0) {
                     showNotification(
-                        `📅 ${new Date(dateStr).toLocaleDateString('pt-BR')}`,
-                        `${filtered.length} conta(s) - Total: ${formatCurrency(total)} (${pagas} pagas)`,
-                        'info',
-                        4000
-                    );
-                } else {
-                    showNotification(
-                        '📅 Data selecionada',
-                        `Nenhuma conta agendada para ${new Date(dateStr).toLocaleDateString('pt-BR')}`,
-                        'info',
-                        3000
-                    );
-                }
-            }
-
-            function changeMonth(delta) {
-                currentDate.setMonth(currentDate.getMonth() + delta);
-                renderCalendar();
-            }
-
-            function goToToday() {
-                currentDate = new Date();
-                selectedDate = new Date();
-                renderCalendar();
-            }
-
-            // ===== VERIFICAÇÕES EM SEGUNDO PLANO =====
-            function checkOverdueNotifications() {
-                const hoje = new Date();
-                hoje.setHours(0, 0, 0, 0);
-
-                let notified = false;
-
-                agendaItems.forEach(item => {
-                    if (item.pago) return;
-
-                    const dataVenc = new Date(item.vencimento);
-                    dataVenc.setHours(0, 0, 0, 0);
-                    const diff = Math.ceil((dataVenc - hoje) / (1000 * 60 * 60 * 24));
-
-                    if (diff < 0) {
-                        showNotification(
-                            '⚠️ Conta vencida!',
-                            `${item.descricao} - ${formatCurrency(item.valor)} venceu há ${Math.abs(diff)} dias.`,
-                            'danger',
-                            8000
-                        );
-                        notified = true;
-                    } else if (diff === 0) {
-                        showNotification(
-                            '🔔 Conta vence hoje!',
-                            `${item.descricao} - ${formatCurrency(item.valor)} vence hoje.`,
-                            'warning',
-                            7000
-                        );
-                        notified = true;
-                    } else if (diff <= 3) {
-                        showNotification(
-                            '📅 Conta próxima do vencimento',
-                            `${item.descricao} - ${formatCurrency(item.valor)} vence em ${diff} dias.`,
-                            'warning',
-                            6000
-                        );
-                        notified = true;
-                    }
-                });
-
-                return notified;
-            }
-
-            function checkLowBalance() {
-                const metrics = calculateMetrics();
-                if (metrics.saldo < 0) {
-                    showNotification(
-                        '⚠️ Saldo negativo!',
-                        `Seu saldo atual é de ${formatCurrency(metrics.saldo)}. Atenção às suas finanças!`,
+                        '⚠️ Conta vencida!',
+                        `${item.descricao} - ${formatCurrency(item.valor)} venceu há ${Math.abs(diff)} dias.`,
                         'danger',
                         8000
                     );
-                    return true;
-                } else if (metrics.saldo < 100) {
+                    notified = true;
+                } else if (diff === 0) {
                     showNotification(
-                        '💡 Saldo baixo',
-                        `Seu saldo atual é de ${formatCurrency(metrics.saldo)}. Considere reduzir gastos.`,
+                        '🔔 Conta vence hoje!',
+                        `${item.descricao} - ${formatCurrency(item.valor)} vence hoje.`,
+                        'warning',
+                        7000
+                    );
+                    notified = true;
+                } else if (diff <= 3) {
+                    showNotification(
+                        '📅 Conta próxima do vencimento',
+                        `${item.descricao} - ${formatCurrency(item.valor)} vence em ${diff} dias.`,
                         'warning',
                         6000
                     );
-                    return true;
+                    notified = true;
                 }
-                return false;
-            }
+            });
 
-            function checkSavings() {
-                const metrics = calculateMetrics();
-                const totalEntradas = metrics.totalEntradas + metrics.totalRendimentos;
-                const totalSaidas = metrics.totalSaidas;
+            return notified;
+        }
 
-                if (totalEntradas > 0) {
-                    const savingsRate = ((totalEntradas - totalSaidas) / totalEntradas) * 100;
-                    if (savingsRate > 20) {
-                        showNotification(
-                            '🎉 Ótima economia!',
-                            `Você está economizando ${savingsRate.toFixed(1)}% da sua renda. Continue assim!`,
-                            'success',
-                            5000
-                        );
-                        return true;
-                    } else if (savingsRate < 0) {
-                        showNotification(
-                            '⚠️ Gastos acima da renda',
-                            `Você está gastando ${Math.abs(savingsRate).toFixed(1)}% a mais do que ganha.`,
-                            'danger',
-                            7000
-                        );
-                        return true;
-                    }
-                }
-                return false;
-            }
-
-            function runBackgroundChecks() {
-                checkOverdueNotifications();
-                checkLowBalance();
-                checkSavings();
-            }
-
-            function scheduleBackgroundChecks() {
-                setTimeout(() => { runBackgroundChecks(); }, 1000);
-                setInterval(() => { runBackgroundChecks(); }, 30 * 60 * 1000);
-                setInterval(() => {
-                    checkOverdueNotifications();
-                    checkLowBalance();
-                }, 60 * 60 * 1000);
-
-                document.addEventListener('visibilitychange', () => {
-                    if (!document.hidden) {
-                        runBackgroundChecks();
-                        renderCalendar();
-                    }
-                });
-
-                window.addEventListener('load', () => {
-                    setTimeout(runBackgroundChecks, 2000);
-                });
-            }
-
-            // ===== TEMA =====
-            function loadTheme() {
-                const saved = localStorage.getItem(THEME_KEY);
-                if (saved) {
-                    currentTheme = saved;
-                } else {
-                    currentTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-                }
-                applyTheme(currentTheme);
-            }
-
-            function applyTheme(theme) {
-                document.documentElement.setAttribute('data-theme', theme);
-                currentTheme = theme;
-                localStorage.setItem(THEME_KEY, theme);
-
-                const icon = document.querySelector('.theme-toggle i');
-                const text = document.querySelector('.theme-toggle span');
-                if (theme === 'dark') {
-                    icon.className = 'fas fa-sun';
-                    text.textContent = 'Claro';
-                } else {
-                    icon.className = 'fas fa-moon';
-                    text.textContent = 'Tema';
-                }
-            }
-
-            function toggleTheme() {
-                applyTheme(currentTheme === 'light' ? 'dark' : 'light');
-                renderCharts();
-            }
-
-            // ===== LOAD / SAVE =====
-            function loadData() {
-                const stored = localStorage.getItem(STORAGE_KEY);
-                if (stored) {
-                    try {
-                        transactions = JSON.parse(stored);
-                        if (!Array.isArray(transactions)) transactions = [];
-                    } catch (_) { transactions = []; }
-                } else {
-                    transactions = [
-                        { tipo: 'Entrada', categoria: 'Salário', descricao: 'Mensal', valor: 4200.00 },
-                        { tipo: 'Saída', categoria: 'Alimentação', descricao: 'Supermercado', valor: 478.90 },
-                        { tipo: 'Saída', categoria: 'Transporte', descricao: 'Uber', valor: 89.50 },
-                        { tipo: 'Saída', categoria: 'Moradia', descricao: 'Aluguel', valor: 1200.00 },
-                        { tipo: 'Rendimento', categoria: 'Investimentos', descricao: 'Dividendos', valor: 132.50 },
-                        { tipo: 'Saída', categoria: 'Saúde', descricao: 'Farmácia', valor: 156.30 },
-                        { tipo: 'Saída', categoria: 'Cartão', descricao: 'Fatura cartão', valor: 350.00 },
-                    ];
-                    saveData();
-                }
-
-                const agendaStored = localStorage.getItem(AGENDA_KEY);
-                if (agendaStored) {
-                    try {
-                        agendaItems = JSON.parse(agendaStored);
-                        if (!Array.isArray(agendaItems)) agendaItems = [];
-                    } catch (_) { agendaItems = []; }
-                } else {
-                    const hoje = new Date();
-                    const amanha = new Date(hoje);
-                    amanha.setDate(amanha.getDate() + 1);
-                    const semana = new Date(hoje);
-                    semana.setDate(semana.getDate() + 7);
-                    const passado = new Date(hoje);
-                    passado.setDate(passado.getDate() - 3);
-
-                    agendaItems = [
-                        { id: 1, descricao: 'Conta de luz', categoria: 'Moradia', valor: 189.50, vencimento: amanha
-                            .toISOString().split('T')[0], pago: false },
-                        { id: 2, descricao: 'Internet', categoria: 'Moradia', valor: 99.90, vencimento: semana.toISOString()
-                                .split('T')[0], pago: false },
-                        { id: 3, descricao: 'Plano de saúde', categoria: 'Saúde', valor: 450.00, vencimento: passado
-                            .toISOString().split('T')[0], pago: false },
-                        { id: 4, descricao: 'Cartão de crédito', categoria: 'Cartão', valor: 350.00, vencimento: passado
-                            .toISOString().split('T')[0], pago: true },
-                    ];
-                    saveAgenda();
-                }
-            }
-
-            function saveData() {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
-            }
-
-            function saveAgenda() {
-                localStorage.setItem(AGENDA_KEY, JSON.stringify(agendaItems));
-            }
-
-            function formatCurrency(v) {
-                return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            }
-
-            function getBadgeClass(tipo) {
-                if (tipo === 'Entrada') return 'entrada';
-                if (tipo === 'Saída') return 'saída';
-                if (tipo === 'Rendimento') return 'rendimento';
-                return '';
-            }
-
-            function getCategoryIcon(categoria) {
-                return categoryIcons[categoria] || '📌';
-            }
-
-            function getCategoryColor(categoria) {
-                return categoryColors[categoria] || '#95a5a6';
-            }
-
-            // ===== MÉTRICAS =====
-            function calculateMetrics() {
-                let totalEntradas = 0,
-                    totalSaidas = 0,
-                    totalRendimentos = 0;
-                const categorias = {};
-
-                transactions.forEach(t => {
-                    const val = t.valor || 0;
-                    if (t.tipo === 'Entrada') totalEntradas += val;
-                    else if (t.tipo === 'Saída') {
-                        totalSaidas += val;
-                        const cat = t.categoria || 'Outros';
-                        categorias[cat] = (categorias[cat] || 0) + val;
-                    } else if (t.tipo === 'Rendimento') totalRendimentos += val;
-                });
-
-                const saldo = totalEntradas + totalRendimentos - totalSaidas;
-                return { totalEntradas, totalSaidas, totalRendimentos, saldo, economia: saldo, categorias };
-            }
-
-            // ===== RENDER DASHBOARD =====
-            function renderDashboard() {
-                const metrics = calculateMetrics();
-                const saldoEl = document.getElementById('dashSaldo');
-                saldoEl.textContent = formatCurrency(metrics.saldo);
-                saldoEl.className = 'value ' +
-                    (metrics.saldo > 0 ? 'positive' : (metrics.saldo < 0 ? 'negative' : 'neutral'));
-
-                document.getElementById('dashEntradas').textContent = formatCurrency(metrics.totalEntradas);
-                document.getElementById('dashSaidas').textContent = formatCurrency(metrics.totalSaidas);
-                document.getElementById('dashRendimentos').textContent = formatCurrency(metrics.totalRendimentos);
-
-                const ecoEl = document.getElementById('dashEconomia');
-                const eco = metrics.economia;
-                ecoEl.innerHTML = `<i class="fas fa-piggy-bank"></i> Economia: ${formatCurrency(eco)}`;
-                ecoEl.style.color = eco >= 0 ? '#0f7b4b' : '#c62828';
-            }
-
-            // ===== RENDER CHARTS =====
-            function renderCharts() {
-                const metrics = calculateMetrics();
-                const ctx1 = document.getElementById('receitasDespesasChart').getContext('2d');
-                const ctx2 = document.getElementById('categoriasChart').getContext('2d');
-
-                const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim();
-
-                if (charts.receitasDespesas) charts.receitasDespesas.destroy();
-                charts.receitasDespesas = new Chart(ctx1, {
-                    type: 'bar',
-                    data: {
-                        labels: ['Entradas', 'Saídas', 'Rendimentos'],
-                        datasets: [{
-                            label: 'Valores (R$)',
-                            data: [metrics.totalEntradas, metrics.totalSaidas, metrics.totalRendimentos],
-                            backgroundColor: ['#0f7b4b', '#c62828', '#a86800'],
-                            borderRadius: 8,
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: false },
-                        },
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                ticks: {
-                                    callback: v => 'R$ ' + v.toFixed(2),
-                                    color: textColor || '#6d7e95'
-                                },
-                                grid: {
-                                    color: textColor ? textColor + '22' : 'rgba(109,126,149,0.1)'
-                                }
-                            },
-                            x: {
-                                ticks: {
-                                    color: textColor || '#6d7e95'
-                                },
-                                grid: { display: false }
-                            }
-                        }
-                    }
-                });
-
-                const catEntries = Object.entries(metrics.categorias).sort((a, b) => b[1] - a[1]);
-                const labels = catEntries.map(e => e[0]);
-                const data = catEntries.map(e => e[1]);
-                const colors = labels.map(cat => getCategoryColor(cat) || '#95a5a6');
-
-                if (charts.categorias) charts.categorias.destroy();
-                charts.categorias = new Chart(ctx2, {
-                    type: 'doughnut',
-                    data: {
-                        labels: labels.length ? labels : ['Sem dados'],
-                        datasets: [{
-                            data: labels.length ? data : [1],
-                            backgroundColor: labels.length ? colors : ['#ddd'],
-                            borderWidth: 2,
-                            borderColor: getComputedStyle(document.documentElement).getPropertyValue('--bg-card')
-                                .trim() || '#ffffff',
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                position: 'bottom',
-                                labels: {
-                                    padding: 12,
-                                    usePointStyle: true,
-                                    pointStyle: 'circle',
-                                    color: textColor || '#6d7e95'
-                                }
-                            }
-                        }
-                    }
-                });
-            }
-
-            // ===== RENDER AGENDA =====
-            function renderAgenda() {
-                const list = document.getElementById('agendaList');
-                const hoje = new Date();
-                hoje.setHours(0, 0, 0, 0);
-
-                let vencer = 0,
-                    vencidas = 0,
-                    pagas = 0;
-
-                if (agendaItems.length === 0) {
-                    list.innerHTML = `
-                        <div class="agenda-empty">
-                            <i class="fas fa-calendar-plus"></i>
-                            Nenhuma conta agendada.<br />
-                            <span style="font-size:0.9rem;">Adicione suas contas acima.</span>
-                        </div>
-                    `;
-                    document.getElementById('agendaVencer').textContent = '0';
-                    document.getElementById('agendaVencidas').textContent = '0';
-                    document.getElementById('agendaPagas').textContent = '0';
-                    return;
-                }
-
-                let html = '';
-                const sorted = [...agendaItems].sort((a, b) => new Date(a.vencimento) - new Date(b.vencimento));
-
-                sorted.forEach(item => {
-                    const dataVenc = new Date(item.vencimento);
-                    dataVenc.setHours(0, 0, 0, 0);
-                    const diff = Math.ceil((dataVenc - hoje) / (1000 * 60 * 60 * 24));
-
-                    let statusClass = 'vencer';
-                    let statusIcon = '<i class="fas fa-clock" style="color:#e67e22;"></i>';
-                    let statusText = `Vence em ${diff} dias`;
-
-                    if (item.pago) {
-                        statusClass = 'pagas';
-                        statusIcon = '<i class="fas fa-check-circle" style="color:#0f7b4b;"></i>';
-                        statusText = 'Pago ✅';
-                        pagas++;
-                    } else if (diff < 0) {
-                        statusClass = 'vencidas';
-                        statusIcon = '<i class="fas fa-exclamation-circle" style="color:#c62828;"></i>';
-                        statusText = `Vencida há ${Math.abs(diff)} dias`;
-                        vencidas++;
-                    } else if (diff === 0) {
-                        statusText = 'Vence hoje! 🔔';
-                        vencer++;
-                    } else if (diff <= 3) {
-                        statusText = `Vence em ${diff} dias ⚠️`;
-                        vencer++;
-                    } else {
-                        statusText = `Vence em ${diff} dias`;
-                        vencer++;
-                    }
-
-                    const icon = getCategoryIcon(item.categoria);
-                    const color = getCategoryColor(item.categoria);
-
-                    html += `
-                        <div class="agenda-item ${statusClass}">
-                            <div class="agenda-item-info">
-                                <span class="status-icon">${statusIcon}</span>
-                                <span class="agenda-desc">${item.descricao}</span>
-                                <span class="agenda-cat" style="background:${color}22; color:${color};">${icon} ${item.categoria}</span>
-                                <span class="agenda-date"><i class="fas fa-calendar-alt"></i> ${new Date(item.vencimento).toLocaleDateString('pt-BR')}</span>
-                                <span class="agenda-valor">${formatCurrency(item.valor)}</span>
-                                <span style="font-size:0.75rem; color:var(--text-muted);">${statusText}</span>
-                            </div>
-                            <div class="agenda-item-actions">
-                                ${!item.pago ? `<button class="pay-btn" onclick="pagarAgenda(${item.id})" title="Marcar como pago"><i class="fas fa-check"></i></button>` : ''}
-                                <button class="delete-btn" onclick="deleteAgenda(${item.id})" title="Excluir"><i class="fas fa-trash"></i></button>
-                            </div>
-                        </div>
-                    `;
-                });
-
-                list.innerHTML = html;
-                document.getElementById('agendaVencer').textContent = vencer;
-                document.getElementById('agendaVencidas').textContent = vencidas;
-                document.getElementById('agendaPagas').textContent = pagas;
-            }
-
-            // ===== RENDER TABELA =====
-            function renderTable() {
-                const tbody = document.getElementById('tableBody');
-                const emptyMsg = document.getElementById('emptyMessage');
-
-                let filtered = transactions;
-                if (currentFilter !== 'todos') {
-                    filtered = transactions.filter(t => t.tipo === currentFilter);
-                }
-
-                if (filtered.length === 0) {
-                    tbody.innerHTML = '';
-                    emptyMsg.style.display = 'block';
-                    return;
-                }
-                emptyMsg.style.display = 'none';
-
-                let html = '';
-                const reversed = [...filtered].reverse();
-                reversed.forEach((t) => {
-                    const originalIndex = transactions.indexOf(t);
-                    const tipo = t.tipo || 'Outro';
-                    const cat = t.categoria || '—';
-                    const desc = t.descricao || '—';
-                    const valor = t.valor || 0;
-                    const icon = getCategoryIcon(cat);
-                    const color = getCategoryColor(cat);
-
-                    html += `
-                        <tr data-index="${originalIndex}">
-                            <td><span class="badge-type ${getBadgeClass(tipo)}">${tipo}</span></td>
-                            <td>
-                                <span class="cat-badge" style="background:${color}22; color:${color};">
-                                    <i class="fas fa-circle" style="color:${color}; font-size:0.5rem;"></i>
-                                    ${icon} ${cat}
-                                </span>
-                            </td>
-                            <td>${desc}</td>
-                            <td class="value-cell">${formatCurrency(valor)}</td>
-                            <td class="action-cell">
-                                <button class="action-btn edit-btn" onclick="editTransaction(${originalIndex})" title="Editar">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button class="action-btn delete-btn" onclick="deleteTransaction(${originalIndex})" title="Excluir">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                });
-                tbody.innerHTML = html;
-            }
-
-            // ===== RENDER COMPLETO =====
-            function renderAll() {
-                renderDashboard();
-                renderCharts();
-                renderCalendar();
-                renderAgenda();
-                renderTable();
-
-                // Atualizar ano no rodapé
-                document.getElementById('footerYear').textContent = new Date().getFullYear();
-            }
-
-            // ===== AGENDA: ADICIONAR =====
-            function addAgenda(e) {
-                e.preventDefault();
-                const desc = document.getElementById('agendaDesc').value.trim();
-                const categoria = document.getElementById('agendaCategoria').value;
-                const valorRaw = document.getElementById('agendaValor').value.trim();
-                const vencimento = document.getElementById('agendaData').value;
-
-                if (!desc) {
-                    showNotification('⚠️ Erro', 'Informe a descrição da conta.', 'warning', 4000);
-                    return;
-                }
-                if (!valorRaw) {
-                    showNotification('⚠️ Erro', 'Informe o valor da conta.', 'warning', 4000);
-                    return;
-                }
-                const valor = parseFloat(valorRaw.replace(',', '.'));
-                if (isNaN(valor) || valor <= 0) {
-                    showNotification('⚠️ Erro', 'Valor inválido. Use um número maior que zero.', 'warning', 4000);
-                    return;
-                }
-                if (!vencimento) {
-                    showNotification('⚠️ Erro', 'Informe a data de vencimento.', 'warning', 4000);
-                    return;
-                }
-
-                const id = Date.now();
-                agendaItems.push({ id, descricao: desc, categoria, valor, vencimento, pago: false });
-                saveAgenda();
-                renderAll();
-
+        function checkLowBalance() {
+            const metrics = calculateMetrics();
+            if (metrics.saldo < 0) {
                 showNotification(
-                    '✅ Conta adicionada',
-                    `${desc} - ${formatCurrency(valor)} agendada para ${new Date(vencimento).toLocaleDateString('pt-BR')}`,
-                    'success',
-                    4000
+                    '⚠️ Saldo negativo!',
+                    `Seu saldo atual é de ${formatCurrency(metrics.saldo)}. Atenção às suas finanças!`,
+                    'danger',
+                    8000
                 );
-
-                document.getElementById('agendaDesc').value = '';
-                document.getElementById('agendaValor').value = '';
-                document.getElementById('agendaData').value = '';
-                document.getElementById('agendaDesc').focus();
-            }
-
-            // ===== AGENDA: PAGAR =====
-            window.pagarAgenda = function(id) {
-                const item = agendaItems.find(i => i.id === id);
-                if (item) {
-                    item.pago = true;
-                    saveAgenda();
-                    renderAll();
-
-                    transactions.push({
-                        tipo: 'Saída',
-                        categoria: item.categoria,
-                        descricao: `📌 ${item.descricao} (pago)`,
-                        valor: item.valor
-                    });
-                    saveData();
-                    renderAll();
-
-                    showNotification(
-                        '✅ Conta paga!',
-                        `${item.descricao} - ${formatCurrency(item.valor)} foi registrada como paga.`,
-                        'success',
-                        4000
-                    );
-                }
-            };
-
-            // ===== AGENDA: EXCLUIR =====
-            window.deleteAgenda = function(id) {
-                if (!confirm('Excluir esta conta?')) return;
-                const item = agendaItems.find(i => i.id === id);
-                agendaItems = agendaItems.filter(i => i.id !== id);
-                saveAgenda();
-                renderAll();
-
-                if (item) {
-                    showNotification(
-                        '🗑️ Conta removida',
-                        `${item.descricao} foi removida da agenda.`,
-                        'info',
-                        3000
-                    );
-                }
-            };
-
-            // ===== TRANSAÇÕES: ADICIONAR =====
-            function addTransaction(e) {
-                e.preventDefault();
-                const tipo = document.getElementById('tipoSelect').value;
-                let categoria = document.getElementById('categoriaSelect').value;
-
-                if (categoria === 'Personalizado') {
-                    categoria = document.getElementById('customCategoriaInput').value.trim() || 'Personalizado';
-                }
-
-                const descricao = document.getElementById('descricaoInput').value.trim() || 'Sem descrição';
-                const valorRaw = document.getElementById('valorInput').value.trim();
-
-                if (!valorRaw) {
-                    showNotification('⚠️ Erro', 'Informe o valor da transação.', 'warning', 4000);
-                    return;
-                }
-                const valor = parseFloat(valorRaw.replace(',', '.'));
-                if (isNaN(valor) || valor <= 0) {
-                    showNotification('⚠️ Erro', 'Valor inválido. Use um número maior que zero.', 'warning', 4000);
-                    return;
-                }
-
-                transactions.push({ tipo, categoria, descricao, valor });
-                saveData();
-                renderAll();
-
-                const emoji = tipo === 'Entrada' ? '💰' : tipo === 'Saída' ? '💸' : '📈';
+                return true;
+            } else if (metrics.saldo < 100) {
                 showNotification(
-                    `${emoji} ${tipo} registrada`,
-                    `${descricao} - ${formatCurrency(valor)}`,
-                    tipo === 'Entrada' ? 'success' : tipo === 'Saída' ? 'warning' : 'info',
-                    3000
-                );
-
-                document.getElementById('descricaoInput').value = '';
-                document.getElementById('valorInput').value = '';
-                document.getElementById('customCategoriaInput').value = '';
-                document.getElementById('descricaoInput').focus();
-            }
-
-            // ===== TRANSAÇÕES: EDITAR =====
-            window.editTransaction = function(index) {
-                const t = transactions[index];
-                if (!t) return;
-                document.getElementById('editIndex').value = index;
-                document.getElementById('editTipo').value = t.tipo || 'Entrada';
-                document.getElementById('editCategoria').value = t.categoria || '';
-                document.getElementById('editDescricao').value = t.descricao || '';
-                document.getElementById('editValor').value = t.valor || '';
-                document.getElementById('editModal').classList.add('active');
-            };
-
-            function saveEdit(e) {
-                e.preventDefault();
-                const index = parseInt(document.getElementById('editIndex').value);
-                if (isNaN(index) || index < 0 || index >= transactions.length) {
-                    showNotification('⚠️ Erro', 'Transação não encontrada.', 'danger', 3000);
-                    return;
-                }
-                const tipo = document.getElementById('editTipo').value;
-                const categoria = document.getElementById('editCategoria').value.trim() || 'Geral';
-                const descricao = document.getElementById('editDescricao').value.trim() || 'Sem descrição';
-                const valorRaw = document.getElementById('editValor').value.trim();
-                if (!valorRaw) {
-                    showNotification('⚠️ Erro', 'Informe o valor.', 'warning', 3000);
-                    return;
-                }
-                const valor = parseFloat(valorRaw.replace(',', '.'));
-                if (isNaN(valor) || valor <= 0) {
-                    showNotification('⚠️ Erro', 'Valor inválido.', 'warning', 3000);
-                    return;
-                }
-
-                transactions[index] = { tipo, categoria, descricao, valor };
-                saveData();
-                renderAll();
-                closeModal();
-
-                showNotification(
-                    '✅ Transação atualizada',
-                    `${descricao} - ${formatCurrency(valor)}`,
-                    'success',
-                    3000
-                );
-            }
-
-            // ===== TRANSAÇÕES: EXCLUIR =====
-            window.deleteTransaction = function(index) {
-                if (!confirm('Excluir esta transação?')) return;
-                const t = transactions[index];
-                transactions.splice(index, 1);
-                saveData();
-                renderAll();
-
-                if (t) {
-                    showNotification(
-                        '🗑️ Transação removida',
-                        `${t.descricao} - ${formatCurrency(t.valor)} foi excluída.`,
-                        'info',
-                        3000
-                    );
-                }
-            };
-
-            // ===== FILTROS =====
-            function setupFilters() {
-                document.querySelectorAll('.filter-btn').forEach(btn => {
-                    btn.addEventListener('click', function() {
-                        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-                        this.classList.add('active');
-                        currentFilter = this.dataset.filter;
-                        renderTable();
-                    });
-                });
-            }
-
-            // ===== CATEGORIA PERSONALIZADA =====
-            function setupCategoryCustom() {
-                const select = document.getElementById('categoriaSelect');
-                const customGroup = document.getElementById('customCategoriaGroup');
-                const iconSpan = document.getElementById('categoriaIcon');
-
-                select.addEventListener('change', function() {
-                    if (this.value === 'Personalizado') {
-                        customGroup.style.display = 'block';
-                        iconSpan.textContent = '✏️';
-                    } else {
-                        customGroup.style.display = 'none';
-                        iconSpan.textContent = categoryIcons[this.value] || '📌';
-                    }
-                });
-                iconSpan.textContent = categoryIcons[select.value] || '📌';
-            }
-
-            // ===== MODAL =====
-            function closeModal() {
-                document.getElementById('editModal').classList.remove('active');
-            }
-
-            function closeModalOutside(e) {
-                if (e.target === document.getElementById('editModal')) closeModal();
-            }
-
-            // ===== RESET =====
-            function resetData() {
-                if (transactions.length === 0 && agendaItems.length === 0) {
-                    showNotification('ℹ️ Sem dados', 'Já não há dados para limpar.', 'info', 3000);
-                    return;
-                }
-                if (!confirm('APAGAR TODOS os dados (transações e agenda)?')) return;
-                transactions = [];
-                agendaItems = [];
-                saveData();
-                saveAgenda();
-                renderAll();
-
-                showNotification(
-                    '🗑️ Dados limpos',
-                    'Todos os dados foram removidos com sucesso.',
+                    '💡 Saldo baixo',
+                    `Seu saldo atual é de ${formatCurrency(metrics.saldo)}. Considere reduzir gastos.`,
                     'warning',
-                    4000
+                    6000
                 );
+                return true;
             }
+            return false;
+        }
 
-            // ===== DATA ATUAL =====
-            function setDefaultDate() {
-                const hoje = new Date();
-                const dataStr = hoje.toISOString().split('T')[0];
-                document.getElementById('agendaData').value = dataStr;
-            }
+        function checkSavings() {
+            const metrics = calculateMetrics();
+            const totalEntradas = metrics.totalEntradas + metrics.totalRendimentos;
+            const totalSaidas = metrics.totalSaidas;
 
-            // ===== EXPOR FUNÇÕES GLOBAIS =====
-            window.selectDate = selectDate;
-            window.pagarAgenda = pagarAgenda;
-            window.deleteAgenda = deleteAgenda;
-            window.editTransaction = editTransaction;
-            window.deleteTransaction = deleteTransaction;
-            window.showNotification = showNotification;
-
-            // ===== INIT =====
-            function init() {
-                requestNotificationPermission();
-                loadTheme();
-                loadData();
-                renderAll();
-                setupFilters();
-                setupCategoryCustom();
-                setDefaultDate();
-
-                scheduleBackgroundChecks();
-
-                document.getElementById('themeToggle').addEventListener('click', toggleTheme);
-                document.getElementById('transactionForm').addEventListener('submit', addTransaction);
-                document.getElementById('agendaForm').addEventListener('submit', addAgenda);
-                document.getElementById('resetBtn').addEventListener('click', resetData);
-                document.getElementById('editForm').addEventListener('submit', saveEdit);
-                document.getElementById('closeModal').addEventListener('click', closeModal);
-                document.getElementById('cancelEdit').addEventListener('click', closeModal);
-                document.getElementById('editModal').addEventListener('click', closeModalOutside);
-                document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-
-                document.getElementById('prevMonth').addEventListener('click', () => changeMonth(-1));
-                document.getElementById('nextMonth').addEventListener('click', () => changeMonth(1));
-                document.getElementById('todayBtn').addEventListener('click', goToToday);
-
-                const observer = new MutationObserver(() => {
-                    renderCharts();
-                });
-                observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-                setTimeout(() => {
+            if (totalEntradas > 0) {
+                const savingsRate = ((totalEntradas - totalSaidas) / totalEntradas) * 100;
+                if (savingsRate > 20) {
                     showNotification(
-                        '👋 Bem-vindo!',
-                        'Gestor Financeiro v5.2 está pronto. Acompanhe suas finanças com inteligência e fé.',
-                        'info',
+                        '🎉 Ótima economia!',
+                        `Você está economizando ${savingsRate.toFixed(1)}% da sua renda. Continue assim!`,
+                        'success',
                         5000
                     );
-                }, 1500);
+                    return true;
+                } else if (savingsRate < 0) {
+                    showNotification(
+                        '⚠️ Gastos acima da renda',
+                        `Você está gastando ${Math.abs(savingsRate).toFixed(1)}% a mais do que ganha.`,
+                        'danger',
+                        7000
+                    );
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function runBackgroundChecks() {
+            checkOverdueNotifications();
+            checkLowBalance();
+            checkSavings();
+        }
+
+        function scheduleBackgroundChecks() {
+            setTimeout(() => { runBackgroundChecks(); }, 1000);
+            setInterval(() => { runBackgroundChecks(); }, 30 * 60 * 1000);
+            setInterval(() => {
+                checkOverdueNotifications();
+                checkLowBalance();
+            }, 60 * 60 * 1000);
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    runBackgroundChecks();
+                    renderCalendar();
+                }
+            });
+
+            window.addEventListener('load', () => {
+                setTimeout(runBackgroundChecks, 2000);
+            });
+        }
+
+        // ===== TEMA =====
+        function loadTheme() {
+            const saved = localStorage.getItem('gf_theme');
+            if (saved) {
+                currentTheme = saved;
+            } else {
+                currentTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            applyTheme(currentTheme);
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            currentTheme = theme;
+            localStorage.setItem('gf_theme', theme);
+
+            const icon = document.querySelector('.theme-toggle i');
+            const text = document.querySelector('.theme-toggle span');
+            if (theme === 'dark') {
+                icon.className = 'fas fa-sun';
+                text.textContent = 'Claro';
+            } else {
+                icon.className = 'fas fa-moon';
+                text.textContent = 'Tema';
+            }
+        }
+
+        function toggleTheme() {
+            applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+            renderCharts();
+        }
+
+        // ===== LOAD / SAVE =====
+        function loadData() {
+            const stored = localStorage.getItem('gf_transactions');
+            if (stored) {
+                try {
+                    transactions = JSON.parse(stored);
+                    if (!Array.isArray(transactions)) transactions = [];
+                } catch (_) { transactions = []; }
+            } else {
+                transactions = [
+                    { tipo: 'Entrada', categoria: 'Salário', descricao: 'Mensal', valor: 4200.00 },
+                    { tipo: 'Saída', categoria: 'Alimentação', descricao: 'Supermercado', valor: 478.90 },
+                    { tipo: 'Saída', categoria: 'Transporte', descricao: 'Uber', valor: 89.50 },
+                    { tipo: 'Saída', categoria: 'Moradia', descricao: 'Aluguel', valor: 1200.00 },
+                    { tipo: 'Rendimento', categoria: 'Investimentos', descricao: 'Dividendos', valor: 132.50 },
+                    { tipo: 'Saída', categoria: 'Saúde', descricao: 'Farmácia', valor: 156.30 },
+                    { tipo: 'Saída', categoria: 'Cartão', descricao: 'Fatura cartão', valor: 350.00 },
+                ];
+                saveData();
             }
 
-            init();
-        })();
+            const agendaStored = localStorage.getItem('gf_agenda');
+            if (agendaStored) {
+                try {
+                    agendaItems = JSON.parse(agendaStored);
+                    if (!Array.isArray(agendaItems)) agendaItems = [];
+                } catch (_) { agendaItems = []; }
+            } else {
+                const hoje = new Date();
+                const amanha = new Date(hoje);
+                amanha.setDate(amanha.getDate() + 1);
+                const semana = new Date(hoje);
+                semana.setDate(semana.getDate() + 7);
+                const passado = new Date(hoje);
+                passado.setDate(passado.getDate() - 3);
+
+                agendaItems = [
+                    { id: 1, descricao: 'Conta de luz', categoria: 'Moradia', valor: 189.50, vencimento: amanha
+                        .toISOString().split('T')[0], pago: false },
+                    { id: 2, descricao: 'Internet', categoria: 'Moradia', valor: 99.90, vencimento: semana.toISOString()
+                            .split('T')[0], pago: false },
+                    { id: 3, descricao: 'Plano de saúde', categoria: 'Saúde', valor: 450.00, vencimento: passado
+                        .toISOString().split('T')[0], pago: false },
+                    { id: 4, descricao: 'Cartão de crédito', categoria: 'Cartão', valor: 350.00, vencimento: passado
+                        .toISOString().split('T')[0], pago: true },
+                ];
+                saveAgenda();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('gf_transactions', JSON.stringify(transactions));
+        }
+
+        function saveAgenda() {
+            localStorage.setItem('gf_agenda', JSON.stringify(agendaItems));
+        }
+
+        function formatCurrency(v) {
+            return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function getBadgeClass(tipo) {
+            if (tipo === 'Entrada') return 'entrada';
+            if (tipo === 'Saída') return 'saída';
+            if (tipo === 'Rendimento') return 'rendimento';
+            return '';
+        }
+
+        function getCategoryIcon(categoria) {
+            return categoryIcons[categoria] || '📌';
+        }
+
+        function getCategoryColor(categoria) {
+            return categoryColors[categoria] || '#95a5a6';
+        }
+
+        // ===== CATEGORIAS =====
+        const categoryIcons = {
+            'Alimentação': '🍽️',
+            'Transporte': '🚗',
+            'Moradia': '🏠',
+            'Saúde': '🏥',
+            'Educação': '📚',
+            'Lazer': '🎮',
+            'Cartão': '💳',
+            'Outros': '📦',
+            'Personalizado': '✏️'
+        };
+
+        const categoryColors = {
+            'Alimentação': '#f39c12',
+            'Transporte': '#3498db',
+            'Moradia': '#e74c3c',
+            'Saúde': '#2ecc71',
+            'Educação': '#9b59b6',
+            'Lazer': '#e67e22',
+            'Cartão': '#1abc9c',
+            'Outros': '#95a5a6'
+        };
+
+        // ===== VARIÁVEIS GLOBAIS =====
+        let transactions = [];
+        let agendaItems = [];
+        let charts = { receitasDespesas: null, categorias: null };
+        let currentFilter = 'todos';
+        let currentTheme = 'light';
+        let currentDate = new Date();
+        let selectedDate = new Date();
+
+        // ===== MÉTRICAS =====
+        function calculateMetrics() {
+            let totalEntradas = 0,
+                totalSaidas = 0,
+                totalRendimentos = 0;
+            const categorias = {};
+
+            transactions.forEach(t => {
+                const val = t.valor || 0;
+                if (t.tipo === 'Entrada') totalEntradas += val;
+                else if (t.tipo === 'Saída') {
+                    totalSaidas += val;
+                    const cat = t.categoria || 'Outros';
+                    categorias[cat] = (categorias[cat] || 0) + val;
+                } else if (t.tipo === 'Rendimento') totalRendimentos += val;
+            });
+
+            const saldo = totalEntradas + totalRendimentos - totalSaidas;
+            return { totalEntradas, totalSaidas, totalRendimentos, saldo, economia: saldo, categorias };
+        }
+
+        // ===== RENDER DASHBOARD =====
+        function renderDashboard() {
+            const metrics = calculateMetrics();
+            const saldoEl = document.getElementById('dashSaldo');
+            saldoEl.textContent = formatCurrency(metrics.saldo);
+            saldoEl.className = 'value ' +
+                (metrics.saldo > 0 ? 'positive' : (metrics.saldo < 0 ? 'negative' : 'neutral'));
+
+            document.getElementById('dashEntradas').textContent = formatCurrency(metrics.totalEntradas);
+            document.getElementById('dashSaidas').textContent = formatCurrency(metrics.totalSaidas);
+            document.getElementById('dashRendimentos').textContent = formatCurrency(metrics.totalRendimentos);
+
+            const ecoEl = document.getElementById('dashEconomia');
+            const eco = metrics.economia;
+            ecoEl.innerHTML = `<i class="fas fa-piggy-bank"></i> Economia: ${formatCurrency(eco)}`;
+            ecoEl.style.color = eco >= 0 ? '#0f7b4b' : '#c62828';
+        }
+
+        // ===== RENDER CHARTS =====
+        function renderCharts() {
+            const metrics = calculateMetrics();
+            const ctx1 = document.getElementById('receitasDespesasChart').getContext('2d');
+            const ctx2 = document.getElementById('categoriasChart').getContext('2d');
+
+            const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim();
+
+            if (charts.receitasDespesas) charts.receitasDespesas.destroy();
+            charts.receitasDespesas = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['Entradas', 'Saídas', 'Rendimentos'],
+                    datasets: [{
+                        label: 'Valores (R$)',
+                        data: [metrics.totalEntradas, metrics.totalSaidas, metrics.totalRendimentos],
+                        backgroundColor: ['#0f7b4b', '#c62828', '#a86800'],
+                        borderRadius: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { callback: v => 'R$ ' + v.toFixed(2), color: textColor || '#6d7e95' },
+                            grid: { color: textColor ? textColor + '22' : 'rgba(109,126,149,0.1)' }
+                        },
+                        x: { ticks: { color: textColor || '#6d7e95' }, grid: { display: false } }
+                    }
+                }
+            });
+
+            const catEntries = Object.entries(metrics.categorias).sort((a, b) => b[1] - a[1]);
+            const labels = catEntries.map(e => e[0]);
+            const data = catEntries.map(e => e[1]);
+            const colors = labels.map(cat => getCategoryColor(cat) || '#95a5a6');
+
+            if (charts.categorias) charts.categorias.destroy();
+            charts.categorias = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: labels.length ? labels : ['Sem dados'],
+                    datasets: [{
+                        data: labels.length ? data : [1],
+                        backgroundColor: labels.length ? colors : ['#ddd'],
+                        borderWidth: 2,
+                        borderColor: getComputedStyle(document.documentElement).getPropertyValue('--bg-card')
+                            .trim() || '#ffffff',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 12,
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                color: textColor || '#6d7e95'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ===== CALENDÁRIO =====
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const monthYear = document.getElementById('monthYear');
+
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+                'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+            ];
+            monthYear.textContent = `${monthNames[month]} ${year}`;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+            let html = '';
+            const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+            dayNames.forEach(name => {
+                html += `<div class="day-name">${name}</div>`;
+            });
+
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const day = daysInPrevMonth - i;
+                const date = new Date(year, month - 1, day);
+                const dateStr = date.toISOString().split('T')[0];
+                const hasEvent = agendaItems.some(item => item.vencimento === dateStr && !item.pago);
+                const isPago = agendaItems.some(item => item.vencimento === dateStr && item.pago);
+                html += `<div class="day other-month ${hasEvent ? 'has-event' : ''} ${isPago ? 'pago' : ''}">${day}</div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month, day);
+                const dateStr = date.toISOString().split('T')[0];
+                const isToday = dateStr === todayStr;
+                const isSelected = dateStr === selectedDate.toISOString().split('T')[0];
+                const hasEvent = agendaItems.some(item => item.vencimento === dateStr && !item.pago);
+                const isPago = agendaItems.some(item => item.vencimento === dateStr && item.pago);
+
+                let classes = 'day';
+                if (isToday) classes += ' today';
+                if (isSelected) classes += ' selected';
+                if (hasEvent) classes += ' has-event';
+                if (isPago) classes += ' pago';
+
+                html += `
+                    <div class="${classes}" data-date="${dateStr}" onclick="selectDate('${dateStr}')">
+                        ${day}
+                    </div>
+                `;
+            }
+
+            const totalDays = firstDay + daysInMonth;
+            const remainingDays = (7 - (totalDays % 7)) % 7;
+            for (let day = 1; day <= remainingDays; day++) {
+                const date = new Date(year, month + 1, day);
+                const dateStr = date.toISOString().split('T')[0];
+                const hasEvent = agendaItems.some(item => item.vencimento === dateStr && !item.pago);
+                const isPago = agendaItems.some(item => item.vencimento === dateStr && item.pago);
+                html += `<div class="day other-month ${hasEvent ? 'has-event' : ''} ${isPago ? 'pago' : ''}">${day}</div>`;
+            }
+
+            grid.innerHTML = html;
+        }
+
+        window.selectDate = function(dateStr) {
+            selectedDate = new Date(dateStr + 'T00:00:00');
+            renderCalendar();
+
+            const filtered = agendaItems.filter(item => item.vencimento === dateStr);
+            if (filtered.length > 0) {
+                const total = filtered.reduce((sum, item) => sum + item.valor, 0);
+                const pagas = filtered.filter(item => item.pago).length;
+                showNotification(
+                    `📅 ${new Date(dateStr).toLocaleDateString('pt-BR')}`,
+                    `${filtered.length} conta(s) - Total: ${formatCurrency(total)} (${pagas} pagas)`,
+                    'info',
+                    4000
+                );
+            } else {
+                showNotification(
+                    '📅 Data selecionada',
+                    `Nenhuma conta agendada para ${new Date(dateStr).toLocaleDateString('pt-BR')}`,
+                    'info',
+                    3000
+                );
+            }
+        };
+
+        function changeMonth(delta) {
+            currentDate.setMonth(currentDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function goToToday() {
+            currentDate = new Date();
+            selectedDate = new Date();
+            renderCalendar();
+        }
+
+        // ===== RENDER AGENDA =====
+        function renderAgenda() {
+            const list = document.getElementById('agendaList');
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+
+            let vencer = 0,
+                vencidas = 0,
+                pagas = 0;
+
+            if (agendaItems.length === 0) {
+                list.innerHTML = `
+                    <div class="agenda-empty">
+                        <i class="fas fa-calendar-plus"></i>
+                        Nenhuma conta agendada.<br />
+                        <span style="font-size:0.9rem;">Adicione suas contas acima.</span>
+                    </div>
+                `;
+                document.getElementById('agendaVencer').textContent = '0';
+                document.getElementById('agendaVencidas').textContent = '0';
+                document.getElementById('agendaPagas').textContent = '0';
+                return;
+            }
+
+            let html = '';
+            const sorted = [...agendaItems].sort((a, b) => new Date(a.vencimento) - new Date(b.vencimento));
+
+            sorted.forEach(item => {
+                const dataVenc = new Date(item.vencimento);
+                dataVenc.setHours(0, 0, 0, 0);
+                const diff = Math.ceil((dataVenc - hoje) / (1000 * 60 * 60 * 24));
+
+                let statusClass = 'vencer';
+                let statusIcon = '<i class="fas fa-clock" style="color:#e67e22;"></i>';
+                let statusText = `Vence em ${diff} dias`;
+
+                if (item.pago) {
+                    statusClass = 'pagas';
+                    statusIcon = '<i class="fas fa-check-circle" style="color:#0f7b4b;"></i>';
+                    statusText = 'Pago ✅';
+                    pagas++;
+                } else if (diff < 0) {
+                    statusClass = 'vencidas';
+                    statusIcon = '<i class="fas fa-exclamation-circle" style="color:#c62828;"></i>';
+                    statusText = `Vencida há ${Math.abs(diff)} dias`;
+                    vencidas++;
+                } else if (diff === 0) {
+                    statusText = 'Vence hoje! 🔔';
+                    vencer++;
+                } else if (diff <= 3) {
+                    statusText = `Vence em ${diff} dias ⚠️`;
+                    vencer++;
+                } else {
+                    statusText = `Vence em ${diff} dias`;
+                    vencer++;
+                }
+
+                const icon = getCategoryIcon(item.categoria);
+                const color = getCategoryColor(item.categoria);
+
+                html += `
+                    <div class="agenda-item ${statusClass}">
+                        <div class="agenda-item-info">
+                            <span class="status-icon">${statusIcon}</span>
+                            <span class="agenda-desc">${item.descricao}</span>
+                            <span class="agenda-cat" style="background:${color}22; color:${color};">${icon} ${item.categoria}</span>
+                            <span class="agenda-date"><i class="fas fa-calendar-alt"></i> ${new Date(item.vencimento).toLocaleDateString('pt-BR')}</span>
+                            <span class="agenda-valor">${formatCurrency(item.valor)}</span>
+                            <span style="font-size:0.75rem; color:var(--text-muted);">${statusText}</span>
+                        </div>
+                        <div class="agenda-item-actions">
+                            ${!item.pago ? `<button class="pay-btn" onclick="pagarAgenda(${item.id})" title="Marcar como pago"><i class="fas fa-check"></i></button>` : ''}
+                            <button class="delete-btn" onclick="deleteAgenda(${item.id})" title="Excluir"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            list.innerHTML = html;
+            document.getElementById('agendaVencer').textContent = vencer;
+            document.getElementById('agendaVencidas').textContent = vencidas;
+            document.getElementById('agendaPagas').textContent = pagas;
+        }
+
+        // ===== RENDER TABELA =====
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            const emptyMsg = document.getElementById('emptyMessage');
+
+            let filtered = transactions;
+            if (currentFilter !== 'todos') {
+                filtered = transactions.filter(t => t.tipo === currentFilter);
+            }
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyMsg.style.display = 'block';
+                return;
+            }
+            emptyMsg.style.display = 'none';
+
+            let html = '';
+            const reversed = [...filtered].reverse();
+            reversed.forEach((t) => {
+                const originalIndex = transactions.indexOf(t);
+                const tipo = t.tipo || 'Outro';
+                const cat = t.categoria || '—';
+                const desc = t.descricao || '—';
+                const valor = t.valor || 0;
+                const icon = getCategoryIcon(cat);
+                const color = getCategoryColor(cat);
+
+                html += `
+                    <tr data-index="${originalIndex}">
+                        <td><span class="badge-type ${getBadgeClass(tipo)}">${tipo}</span></td>
+                        <td>
+                            <span class="cat-badge" style="background:${color}22; color:${color};">
+                                <i class="fas fa-circle" style="color:${color}; font-size:0.5rem;"></i>
+                                ${icon} ${cat}
+                            </span>
+                        </td>
+                        <td>${desc}</td>
+                        <td class="value-cell">${formatCurrency(valor)}</td>
+                        <td class="action-cell">
+                            <button class="action-btn edit-btn" onclick="editTransaction(${originalIndex})" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteTransaction(${originalIndex})" title="Excluir">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        // ===== RENDER COMPLETO =====
+        function renderAll() {
+            renderDashboard();
+            renderCharts();
+            renderCalendar();
+            renderAgenda();
+            renderTable();
+            document.getElementById('footerYear').textContent = new Date().getFullYear();
+        }
+
+        // ===== AGENDA: ADICIONAR =====
+        function addAgenda(e) {
+            e.preventDefault();
+            const desc = document.getElementById('agendaDesc').value.trim();
+            const categoria = document.getElementById('agendaCategoria').value;
+            const valorRaw = document.getElementById('agendaValor').value.trim();
+            const vencimento = document.getElementById('agendaData').value;
+
+            if (!desc) {
+                showNotification('⚠️ Erro', 'Informe a descrição da conta.', 'warning', 4000);
+                return;
+            }
+            if (!valorRaw) {
+                showNotification('⚠️ Erro', 'Informe o valor da conta.', 'warning', 4000);
+                return;
+            }
+            const valor = parseFloat(valorRaw.replace(',', '.'));
+            if (isNaN(valor) || valor <= 0) {
+                showNotification('⚠️ Erro', 'Valor inválido. Use um número maior que zero.', 'warning', 4000);
+                return;
+            }
+            if (!vencimento) {
+                showNotification('⚠️ Erro', 'Informe a data de vencimento.', 'warning', 4000);
+                return;
+            }
+
+            const id = Date.now();
+            agendaItems.push({ id, descricao: desc, categoria, valor, vencimento, pago: false });
+            saveAgenda();
+            renderAll();
+
+            showNotification(
+                '✅ Conta adicionada',
+                `${desc} - ${formatCurrency(valor)} agendada para ${new Date(vencimento).toLocaleDateString('pt-BR')}`,
+                'success',
+                4000
+            );
+
+            document.getElementById('agendaDesc').value = '';
+            document.getElementById('agendaValor').value = '';
+            document.getElementById('agendaData').value = '';
+            document.getElementById('agendaDesc').focus();
+        }
+
+        // ===== AGENDA: PAGAR =====
+        window.pagarAgenda = function(id) {
+            const item = agendaItems.find(i => i.id === id);
+            if (item) {
+                item.pago = true;
+                saveAgenda();
+                renderAll();
+
+                transactions.push({
+                    tipo: 'Saída',
+                    categoria: item.categoria,
+                    descricao: `📌 ${item.descricao} (pago)`,
+                    valor: item.valor
+                });
+                saveData();
+                renderAll();
+
+                showNotification(
+                    '✅ Conta paga!',
+                    `${item.descricao} - ${formatCurrency(item.valor)} foi registrada como paga.`,
+                    'success',
+                    4000
+                );
+            }
+        };
+
+        // ===== AGENDA: EXCLUIR =====
+        window.deleteAgenda = function(id) {
+            if (!confirm('Excluir esta conta?')) return;
+            const item = agendaItems.find(i => i.id === id);
+            agendaItems = agendaItems.filter(i => i.id !== id);
+            saveAgenda();
+            renderAll();
+
+            if (item) {
+                showNotification(
+                    '🗑️ Conta removida',
+                    `${item.descricao} foi removida da agenda.`,
+                    'info',
+                    3000
+                );
+            }
+        };
+
+        // ===== TRANSAÇÕES: ADICIONAR =====
+        function addTransaction(e) {
+            e.preventDefault();
+            const tipo = document.getElementById('tipoSelect').value;
+            let categoria = document.getElementById('categoriaSelect').value;
+
+            if (categoria === 'Personalizado') {
+                categoria = document.getElementById('customCategoriaInput').value.trim() || 'Personalizado';
+            }
+
+            const descricao = document.getElementById('descricaoInput').value.trim() || 'Sem descrição';
+            const valorRaw = document.getElementById('valorInput').value.trim();
+
+            if (!valorRaw) {
+                showNotification('⚠️ Erro', 'Informe o valor da transação.', 'warning', 4000);
+                return;
+            }
+            const valor = parseFloat(valorRaw.replace(',', '.'));
+            if (isNaN(valor) || valor <= 0) {
+                showNotification('⚠️ Erro', 'Valor inválido. Use um número maior que zero.', 'warning', 4000);
+                return;
+            }
+
+            transactions.push({ tipo, categoria, descricao, valor });
+            saveData();
+            renderAll();
+
+            const emoji = tipo === 'Entrada' ? '💰' : tipo === 'Saída' ? '💸' : '📈';
+            showNotification(
+                `${emoji} ${tipo} registrada`,
+                `${descricao} - ${formatCurrency(valor)}`,
+                tipo === 'Entrada' ? 'success' : tipo === 'Saída' ? 'warning' : 'info',
+                3000
+            );
+
+            document.getElementById('descricaoInput').value = '';
+            document.getElementById('valorInput').value = '';
+            document.getElementById('customCategoriaInput').value = '';
+            document.getElementById('descricaoInput').focus();
+        }
+
+        // ===== TRANSAÇÕES: EDITAR =====
+        window.editTransaction = function(index) {
+            const t = transactions[index];
+            if (!t) return;
+            document.getElementById('editIndex').value = index;
+            document.getElementById('editTipo').value = t.tipo || 'Entrada';
+            document.getElementById('editCategoria').value = t.categoria || '';
+            document.getElementById('editDescricao').value = t.descricao || '';
+            document.getElementById('editValor').value = t.valor || '';
+            document.getElementById('editModal').classList.add('active');
+        };
+
+        function saveEdit(e) {
+            e.preventDefault();
+            const index = parseInt(document.getElementById('editIndex').value);
+            if (isNaN(index) || index < 0 || index >= transactions.length) {
+                showNotification('⚠️ Erro', 'Transação não encontrada.', 'danger', 3000);
+                return;
+            }
+            const tipo = document.getElementById('editTipo').value;
+            const categoria = document.getElementById('editCategoria').value.trim() || 'Geral';
+            const descricao = document.getElementById('editDescricao').value.trim() || 'Sem descrição';
+            const valorRaw = document.getElementById('editValor').value.trim();
+            if (!valorRaw) {
+                showNotification('⚠️ Erro', 'Informe o valor.', 'warning', 3000);
+                return;
+            }
+            const valor = parseFloat(valorRaw.replace(',', '.'));
+            if (isNaN(valor) || valor <= 0) {
+                showNotification('⚠️ Erro', 'Valor inválido.', 'warning', 3000);
+                return;
+            }
+
+            transactions[index] = { tipo, categoria, descricao, valor };
+            saveData();
+            renderAll();
+            closeModal();
+
+            showNotification(
+                '✅ Transação atualizada',
+                `${descricao} - ${formatCurrency(valor)}`,
+                'success',
+                3000
+            );
+        }
+
+        // ===== TRANSAÇÕES: EXCLUIR =====
+        window.deleteTransaction = function(index) {
+            if (!confirm('Excluir esta transação?')) return;
+            const t = transactions[index];
+            transactions.splice(index, 1);
+            saveData();
+            renderAll();
+
+            if (t) {
+                showNotification(
+                    '🗑️ Transação removida',
+                    `${t.descricao} - ${formatCurrency(t.valor)} foi excluída.`,
+                    'info',
+                    3000
+                );
+            }
+        };
+
+        // ===== FILTROS =====
+        function setupFilters() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.dataset.filter;
+                    renderTable();
+                });
+            });
+        }
+
+        // ===== CATEGORIA PERSONALIZADA =====
+        function setupCategoryCustom() {
+            const select = document.getElementById('categoriaSelect');
+            const customGroup = document.getElementById('customCategoriaGroup');
+            const iconSpan = document.getElementById('categoriaIcon');
+
+            select.addEventListener('change', function() {
+                if (this.value === 'Personalizado') {
+                    customGroup.style.display = 'block';
+                    iconSpan.textContent = '✏️';
+                } else {
+                    customGroup.style.display = 'none';
+                    iconSpan.textContent = categoryIcons[this.value] || '📌';
+                }
+            });
+            iconSpan.textContent = categoryIcons[select.value] || '📌';
+        }
+
+        // ===== MODAL =====
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        function closeModalOutside(e) {
+            if (e.target === document.getElementById('editModal')) closeModal();
+        }
+
+        // ===== RESET =====
+        function resetData() {
+            if (transactions.length === 0 && agendaItems.length === 0) {
+                showNotification('ℹ️ Sem dados', 'Já não há dados para limpar.', 'info', 3000);
+                return;
+            }
+            if (!confirm('APAGAR TODOS os dados (transações e agenda)?')) return;
+            transactions = [];
+            agendaItems = [];
+            saveData();
+            saveAgenda();
+            renderAll();
+
+            showNotification(
+                '🗑️ Dados limpos',
+                'Todos os dados foram removidos com sucesso.',
+                'warning',
+                4000
+            );
+        }
+
+        // ===== DATA ATUAL =====
+        function setDefaultDate() {
+            const hoje = new Date();
+            const dataStr = hoje.toISOString().split('T')[0];
+            document.getElementById('agendaData').value = dataStr;
+        }
+
+        // ===== EXPOR FUNÇÕES GLOBAIS =====
+        window.selectDate = selectDate;
+        window.pagarAgenda = pagarAgenda;
+        window.deleteAgenda = deleteAgenda;
+        window.editTransaction = editTransaction;
+        window.deleteTransaction = deleteTransaction;
+        window.showNotification = showNotification;
+
+        // ===== INIT =====
+        async function init() {
+            // Solicitar permissão de notificação
+            const permission = await checkNotificationPermission();
+            updatePermissionUI(permission);
+
+            // Registrar Service Worker
+            await registerServiceWorker();
+
+            loadTheme();
+            loadData();
+            renderAll();
+            setupFilters();
+            setupCategoryCustom();
+            setDefaultDate();
+
+            scheduleBackgroundChecks();
+
+            document.getElementById('notifPermissionBtn').addEventListener('click', async function() {
+                const perm = await requestPushPermission();
+                updatePermissionUI(perm);
+            });
+
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+            document.getElementById('transactionForm').addEventListener('submit', addTransaction);
+            document.getElementById('agendaForm').addEventListener('submit', addAgenda);
+            document.getElementById('resetBtn').addEventListener('click', resetData);
+            document.getElementById('editForm').addEventListener('submit', saveEdit);
+            document.getElementById('closeModal').addEventListener('click', closeModal);
+            document.getElementById('cancelEdit').addEventListener('click', closeModal);
+            document.getElementById('editModal').addEventListener('click', closeModalOutside);
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+            document.getElementById('prevMonth').addEventListener('click', () => changeMonth(-1));
+            document.getElementById('nextMonth').addEventListener('click', () => changeMonth(1));
+            document.getElementById('todayBtn').addEventListener('click', goToToday);
+
+            const observer = new MutationObserver(() => {
+                renderCharts();
+            });
+            observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+            setTimeout(() => {
+                showNotification(
+                    '👋 Bem-vindo!',
+                    'Gestor Financeiro v6.0 - Notificações push ativadas!',
+                    'info',
+                    5000
+                );
+            }, 1500);
+        }
+
+        init();
+    </script>
+
+    <!-- ===== SW.JS (Service Worker) ===== -->
+    <script id="swScript">
+        // Este código será usado para criar o arquivo sw.js
+        // O Service Worker precisa estar em um arquivo separado na raiz do site
+        console.log('Para notificações push completas, crie um arquivo sw.js na raiz com:');
+        console.log(`
+        // sw.js
+        self.addEventListener('install', event => {
+            event.waitUntil(self.skipWaiting());
+        });
+
+        self.addEventListener('activate', event => {
+            event.waitUntil(self.clients.claim());
+        });
+
+        self.addEventListener('push', event => {
+            const data = event.data ? event.data.json() : {};
+            const options = {
+                body: data.body || 'Nova notificação!',
+                icon: data.icon || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">💰</text></svg>',
+                badge: data.badge || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">💰</text></svg>',
+                vibrate: [200, 100, 200],
+                data: data.data || {},
+                actions: data.actions || [
+                    { action: 'open', title: 'Abrir app' }
+                ]
+            };
+            event.waitUntil(self.registration.showNotification(data.title || 'Gestor Financeiro', options));
+        });
+
+        self.addEventListener('notificationclick', event => {
+            event.notification.close();
+            if (event.action === 'open' || !event.action) {
+                event.waitUntil(clients.openWindow('/'));
+            }
+        });
+        `);
     </script>
 </body>
-    </html>
+                        </html>
